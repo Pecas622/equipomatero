@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equipo Matero</title>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="./src/css/index.css">
+</head>
+
+<body>
+
+    <!-- NAV -->
+
+    <nav class="nav">
+
+        <a href="./index.html" class="logo">
+            <img src="src/assets/logo.jpg" alt="Equipo Matero">
+        </a>
+
+        <ul class="nav-links">
+
+            <li>
+                <a href="#inicio">Inicio</a>
+            </li>
+
+            <li>
+                <a href="#destacados">Destacados</a>
+            </li>
+
+            <li>
+                <a href="#categorias">Categorías</a>
+            </li>
+
+            <li>
+                <a href="./src/productos.html">
+                    Productos
+                </a>
+            </li>
+
+            <li>
+                <a href="./src/contacto.html">
+                    Contacto
+                </a>
+            </li>
+
+            <li>
+                <a href="./src/carrito.html" class="cart-btn">
+                    🛒 <span id="cart-count">0</span>
+                </a>
+            </li>
+
+        </ul>
+
+    </nav>
+
+    <!-- HERO -->
+
+    <section class="hero" id="inicio">
+
+        <div class="hero-overlay"></div>
+
+        <div class="hero-content">
+
+            <span class="hero-badge">
+                COLECCIÓN PREMIUM 2026
+            </span>
+
+            <h1>
+                El ritual del mate,
+                <span>hecho diseño.</span>
+            </h1>
+
+            <p>
+                Mates premium, bombillas y accesorios artesanales
+                para quienes viven el mate como una experiencia.
+            </p>
+
+            <div class="hero-buttons">
+
+                <a href="./src/productos.html" class="btn-primary">
+                    Ver catálogo
+                </a>
+
+                <a href="#destacados" class="btn-secondary">
+                    Explorar
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- DESTACADOS -->
+
+    <section class="destacados" id="destacados">
+
+        <div class="section-header">
+
+            <span>DESTACADOS</span>
+
+            <h2>Productos elegidos</h2>
+
+            <p>
+                Una selección premium de nuestros mates y accesorios más vendidos.
+            </p>
+
+        </div>
+
+        <div class="productos-grid">
+
+            <div class="producto-card">
+
+                <img src="./src/assets/mate-hero.jpeg" alt="Mate imperial">
+
+                <div class="producto-info">
+
+                    <span class="tag">
+                        PREMIUM
+                    </span>
+
+                    <h3>Mate Imperial</h3>
+
+                    <p>
+                        Algarrobo forrado en cuero artesanal.
+                    </p>
+
+                    <div class="bottom">
+
+                        <strong>$24.500</strong>
+
+                        <button>
+                            Agregar
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="producto-card">
+
+                <img src="./src/assets/mate2.jpeg" alt="Bombilla">
+
+                <div class="producto-info">
+
+                    <span class="tag">
+                        NUEVO
+                    </span>
+
+                    <h3>Bombilla Premium</h3>
+
+                    <p>
+                        Acero inoxidable pico loro artesanal.
+                    </p>
+
+                    <div class="bottom">
+
+                        <strong>$9.500</strong>
+
+                        <button>
+                            Agregar
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="producto-card">
+
+                <img src="./src/assets/mate2.jpeg" alt="Matera">
+
+                <div class="producto-info">
+
+                    <span class="tag">
+                        TOP
+                    </span>
+
+                    <h3>Matera Cuero</h3>
+
+                    <p>
+                        Diseño premium con interior térmico.
+                    </p>
+
+                    <div class="bottom">
+
+                        <strong>$34.900</strong>
+
+                        <button>
+                            Agregar
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- CATEGORIAS -->
+
+    <section class="categorias" id="categorias">
+
+        <div class="section-header">
+
+            <span>CATEGORÍAS</span>
+
+            <h2>Todo para tu mate</h2>
+
+        </div>
+
+        <div class="categorias-grid">
+
+            <div class="categoria">
+                <h3>Mates</h3>
+                <p>Imperiales, camioneros y premium.</p>
+            </div>
+
+            <div class="categoria">
+                <h3>Bombillas</h3>
+                <p>Acero, alpaca y bronce artesanal.</p>
+            </div>
+
+            <div class="categoria">
+                <h3>Materas</h3>
+                <p>Diseños premium para llevar tu equipo.</p>
+            </div>
+
+            <div class="categoria">
+                <h3>Combos</h3>
+                <p>Sets completos listos para regalar.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- CTA -->
+
+    <section class="cta">
+
+        <div class="cta-overlay"></div>
+
+        <div class="cta-content">
+
+            <span>
+                HACÉ TU PEDIDO
+            </span>
+
+            <h2>
+                Tu próximo mate,
+                a un mensaje de distancia.
+            </h2>
+
+            <p>
+                Atención personalizada, envíos a todo el país
+                y asesoramiento real para elegir tu mate ideal.
+            </p>
+
+            <a href="./src/contacto.html" class="btn-primary">
+                Contactanos
+            </a>
+
+        </div>
+
+    </section>
+
+    <footer class="footer">
+
+    <div class="footer-container">
+
+        <!-- LOGO -->
+
+        <div class="footer-brand">
+
+            <img
+                src="./src/assets/logo.jpg"
+                alt="Equipo Matero"
+                class="footer-logo-img"
+            >
+
+            <div>
+
+                <h2>
+                    Equipo Matero
+                </h2>
+
+                <p>
+                    Mates premium · Mendoza · Argentina
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- LINKS -->
+
+        <div class="footer-links">
+
+            <a href="./src/productos.html">
+                Productos
+            </a>
+
+            <a href="./src/contacto.html">
+                Contacto
+            </a>
+
+            <a href="./src/carrito.html">
+                Carrito
+            </a>
+
+        </div>
+
+        <!-- COPY -->
+
+        <div class="footer-copy">
+            © 2026 Equipo Matero · Todos los derechos reservados
+        </div>
+
+    </div>
+
+</footer>
+
+    <script type="module" src="./src/js/main.js"></script>
+
+</body>
+
+</html>

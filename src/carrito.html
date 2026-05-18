@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrito · Equipo Matero</title>
+
+    <link rel="stylesheet" href="./css/carrito.css">
+</head>
+
+<body>
+
+    <!-- NAV -->
+
+    <nav class="nav">
+
+        <a href="../index.html" class="logo">
+            <img src="./assets/logo.jpg" alt="Equipo Matero">
+        </a>
+
+        <ul class="nav-links">
+
+            <li>
+                <a href="../index.html">Inicio</a>
+            </li>
+
+            <li>
+                <a href="./productos.html">
+                    Productos
+                </a>
+            </li>
+
+            <li>
+                <a href="./contacto.html">
+                    Contacto
+                </a>
+            </li>
+
+            <li>
+                <a href="./carrito.html" class="cart-btn">
+                    🛒 <span id="cart-count">0</span>
+                </a>
+            </li>
+
+        </ul>
+
+    </nav>
+
+    <!-- MAIN -->
+
+    <section class="carrito">
+
+        <!-- LEFT -->
+
+        <div class="cart-left">
+
+            <h1>
+                Tu carrito
+            </h1>
+
+            <p class="cart-sub">
+                Revisá tus productos antes de finalizar la compra.
+            </p>
+
+            <div class="cart-items">
+
+                <!-- ITEM -->
+
+                <div class="cart-item">
+
+                    <img src="./assets/mate2.jpeg" alt="Mate Imperial">
+
+                    <div class="item-info">
+
+                        <span class="item-tag">
+                            PREMIUM
+                        </span>
+
+                        <h3>
+                            Mate Imperial
+                        </h3>
+
+                        <p class="item-desc">
+                            Mate imperial de cuero premium con virola de acero inoxidable.
+                            Diseño artesanal y terminaciones de lujo.
+                        </p>
+
+                        <div class="item-bottom">
+
+                            <div class="quantity">
+
+                                <button>-</button>
+
+                                <span>1</span>
+
+                                <button>+</button>
+
+                            </div>
+
+                            <div class="item-price">
+
+                                <strong>
+                                    $24.500
+                                </strong>
+
+                                <small>
+                                    En stock
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <button class="delete-btn">
+                        Eliminar
+                    </button>
+
+                </div>
+
+                <!-- ITEM -->
+
+                <div class="cart-item">
+
+                    <img src="./assets/mate2.jpeg" alt="Bombilla Premium">
+
+                    <div class="item-info">
+
+                        <span class="item-tag">
+                            ACERO
+                        </span>
+
+                        <h3>
+                            Bombilla Premium
+                        </h3>
+
+                        <p class="item-desc">
+                            Bombilla pico loro de alpaca artesanal.
+                            Ideal para mates premium y uso diario.
+                        </p>
+
+                        <div class="item-bottom">
+
+                            <div class="quantity">
+
+                                <button>-</button>
+
+                                <span>1</span>
+
+                                <button>+</button>
+
+                            </div>
+
+                            <div class="item-price">
+
+                                <strong>
+                                    $9.500
+                                </strong>
+
+                                <small>
+                                    Últimas unidades
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <button class="delete-btn">
+                        Eliminar
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- RIGHT -->
+
+        <aside class="cart-summary">
+
+            <div class="summary-label">
+                RESUMEN
+            </div>
+
+            <h2>
+                $34.000
+            </h2>
+
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span>$34.000</span>
+            </div>
+
+            <div class="summary-row">
+                <span>Envío</span>
+                <span>Gratis</span>
+            </div>
+
+            <div class="summary-row total">
+                <span>Total</span>
+                <span>$34.000</span>
+            </div>
+
+            <button class="btn-checkout">
+                Finalizar compra
+            </button>
+
+            <a href="#" class="btn-whatsapp">
+                WhatsApp
+            </a>
+
+            <div class="shipping">
+
+                🚚 Envíos a todo el país <br>
+                🔒 Compra segura y atención personalizada
+
+            </div>
+
+        </aside>
+
+    </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+
+const STORAGE_KEY = "matero_carrito";
+
+// ================= STORAGE =================
+
+function getCarrito() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+}
+
+function saveCarrito(data) {
+
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(data)
+    );
+
+    updateCartCount();
+    renderCart();
+}
+
+// ================= CONTADOR =================
+
+function updateCartCount() {
+
+    const carrito = getCarrito();
+
+    const totalItems = carrito.reduce(
+        (acc, p) => acc + (p.cantidad || 1),
+        0
+    );
+
+    const count = document.getElementById("cart-count");
+
+    if (count) {
+        count.textContent = totalItems;
+    }
+}
+
+// ================= RENDER =================
+
+function renderCart() {
+
+    const carrito = getCarrito();
+
+    const contenedor = document.querySelector(".cart-items");
+
+    const summary = document.querySelector(".cart-summary");
+
+    // ===== CARRITO VACÍO =====
+
+    if (!carrito.length) {
+
+        contenedor.innerHTML = `
+            <p style="font-size:1.1rem;">
+                Tu carrito está vacío 🧉
+            </p>
+        `;
+
+        summary.innerHTML = `
+            <div class="summary-label">
+                RESUMEN
+            </div>
+
+            <h2>$0</h2>
+
+            <div class="summary-row total">
+                <span>Total</span>
+                <span>$0</span>
+            </div>
+        `;
+
+        updateCartCount();
+
+        return;
+    }
+
+    // ===== ITEMS =====
+
+    contenedor.innerHTML = carrito.map(p => `
+
+        <div class="cart-item">
+
+            <img 
+                src="${p.imagen}" 
+                alt="${p.nombre}"
+            >
+
+            <div class="item-info">
+
+                <span class="item-tag">
+                    PREMIUM
+                </span>
+
+                <h3>
+                    ${p.nombre}
+                </h3>
+
+                <p class="item-desc">
+                    Producto artesanal premium.
+                </p>
+
+                <div class="item-bottom">
+
+                    <div class="quantity">
+
+                        <button 
+                            class="btn-qty"
+                            data-id="${p.id}"
+                            data-delta="-1"
+                        >
+                            -
+                        </button>
+
+                        <span>
+                            ${p.cantidad}
+                        </span>
+
+                        <button 
+                            class="btn-qty"
+                            data-id="${p.id}"
+                            data-delta="1"
+                        >
+                            +
+                        </button>
+
+                    </div>
+
+                    <div class="item-price">
+
+                        <strong>
+                            $${Number(p.precio).toLocaleString()}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <button 
+                class="delete-btn"
+                data-id="${p.id}"
+            >
+                Eliminar
+            </button>
+
+        </div>
+
+    `).join("");
+
+    // ===== TOTAL =====
+
+    const subtotal = carrito.reduce(
+        (acc, p) =>
+            acc + (Number(p.precio) * p.cantidad),
+        0
+    );
+
+    summary.innerHTML = `
+
+        <div class="summary-label">
+            RESUMEN
+        </div>
+
+        <h2>
+            $${subtotal.toLocaleString()}
+        </h2>
+
+        <div class="summary-row">
+            <span>Subtotal</span>
+            <span>$${subtotal.toLocaleString()}</span>
+        </div>
+
+        <div class="summary-row">
+            <span>Envío</span>
+            <span>Gratis</span>
+        </div>
+
+        <div class="summary-row total">
+            <span>Total</span>
+            <span>$${subtotal.toLocaleString()}</span>
+        </div>
+
+        <button 
+            class="btn-checkout"
+            onclick="finalizarCompra()"
+        >
+            Finalizar compra
+        </button>
+
+        <a 
+            href="#"
+            class="btn-whatsapp"
+            onclick="enviarWhatsApp()"
+        >
+            WhatsApp
+        </a>
+
+        <div class="shipping">
+
+            🚚 Envíos a todo el país <br>
+            🔒 Compra segura y atención personalizada
+
+        </div>
+
+    `;
+
+    updateCartCount();
+}
+
+// ================= EVENTOS =================
+
+document.addEventListener("click", (e) => {
+
+    // ===== ELIMINAR =====
+
+    const deleteBtn = e.target.closest(".delete-btn");
+
+    if (deleteBtn) {
+
+        const id = deleteBtn.dataset.id;
+
+        eliminarProducto(id);
+    }
+
+    // ===== CANTIDAD =====
+
+    const qtyBtn = e.target.closest(".btn-qty");
+
+    if (qtyBtn) {
+
+        const id = qtyBtn.dataset.id;
+
+        const delta = Number(qtyBtn.dataset.delta);
+
+        cambiarCantidad(id, delta);
+    }
+
+});
+
+// ================= FUNCIONES =================
+
+function eliminarProducto(id) {
+
+    let carrito = getCarrito();
+
+    carrito = carrito.filter(
+        p => String(p.id) !== String(id)
+    );
+
+    saveCarrito(carrito);
+}
+
+function cambiarCantidad(id, delta) {
+
+    let carrito = getCarrito();
+
+    const item = carrito.find(
+        p => String(p.id) === String(id)
+    );
+
+    if (!item) return;
+
+    item.cantidad += delta;
+
+    // SI LLEGA A 0 SE ELIMINA
+
+    if (item.cantidad <= 0) {
+
+        carrito = carrito.filter(
+            p => String(p.id) !== String(id)
+        );
+    }
+
+    saveCarrito(carrito);
+}
+
+// ================= CHECKOUT =================
+
+function finalizarCompra() {
+
+    const carrito = getCarrito();
+
+    if (!carrito.length) {
+
+        Swal.fire({
+            icon: "warning",
+            title: "Tu carrito está vacío 🧉"
+        });
+
+        return;
+    }
+
+    // ===== TOTAL =====
+
+    const total = carrito.reduce(
+        (acc, p) =>
+            acc + (Number(p.precio) * p.cantidad),
+        0
+    );
+
+    // ===== MENSAJE =====
+
+    const mensaje = encodeURIComponent(
+
+        `🧉 *NUEVO PEDIDO - EQUIPO MATERO*\n\n`
+
+        +
+
+        carrito.map(p =>
+
+            `• ${p.nombre}\n` +
+            `Cantidad: ${p.cantidad}\n` +
+            `Precio: $${Number(p.precio).toLocaleString()}\n`
+
+        ).join("\n")
+
+        +
+
+        `\n━━━━━━━━━━━━━━\n` +
+
+        `💰 *TOTAL:* $${total.toLocaleString()}\n\n` +
+
+        `Hola! Quiero finalizar esta compra.`
+    );
+
+    // ===== TU NÚMERO =====
+
+    const telefono = "5492610000000";
+
+    // ===== ABRIR WHATSAPP =====
+
+    window.open(
+        `https://wa.me/${telefono}?text=${mensaje}`,
+        "_blank"
+    );
+
+    // ===== LIMPIAR CARRITO =====
+
+    localStorage.removeItem(STORAGE_KEY);
+
+    renderCart();
+}
+
+// ================= WHATSAPP =================
+
+function enviarWhatsApp() {
+
+    const carrito = getCarrito();
+
+    if (!carrito.length) return;
+
+    const total = carrito.reduce(
+        (acc, p) =>
+            acc + (Number(p.precio) * p.cantidad),
+        0
+    );
+
+    const mensaje = encodeURIComponent(
+
+        "🧉 Pedido Equipo Matero\n\n" +
+
+        carrito.map(p =>
+
+            `• ${p.nombre} x${p.cantidad} - $${p.precio}`
+
+        ).join("\n")
+
+        +
+
+        `\n\nTOTAL: $${total.toLocaleString()}`
+    );
+
+    window.open(
+        `https://wa.me/5492610000000?text=${mensaje}`,
+        "_blank"
+    );
+}
+
+// ================= INIT =================
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    renderCart();
+    updateCartCount();
+
+});
+
+</script>
+</body>
+
+</html>
