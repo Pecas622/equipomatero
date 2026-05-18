@@ -18,6 +18,26 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
+/* HAMBURGUESA - MENÚ MÓVIL */
+
+const navToggle = document.getElementById("navToggle");
+const navLinks = document.querySelector(".nav-links");
+
+if (navToggle && navLinks) {
+    navToggle.addEventListener("click", () => {
+        navToggle.classList.toggle("open");
+        navLinks.classList.toggle("open");
+    });
+
+    // Cerrar menú al hacer click en un enlace
+    navLinks.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", () => {
+            navToggle.classList.remove("open");
+            navLinks.classList.remove("open");
+        });
+    });
+}
+
 /* CARRITO */
 
 const STORAGE_KEY = "matero_carrito";

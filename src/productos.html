@@ -25,7 +25,13 @@
             <img src="./assets/logo.jpg" alt="Equipo Matero">
         </a>
 
-        <ul class="nav-links">
+        <button class="nav-toggle" id="navToggle" aria-label="Abrir menú">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <ul class="nav-links" id="navLinks">
 
             <li>
                 <a href="../index.html">
@@ -59,9 +65,15 @@
 
     <section class="productos-page">
 
+        <!-- BOTÓN FILTROS MÓVIL -->
+
+        <button class="filtros-toggle" id="filtrosToggle" aria-label="Abrir filtros">
+            <span>≡ Filtros</span>
+        </button>
+
         <!-- FILTROS -->
 
-        <aside class="filtros">
+        <aside class="filtros" id="filtrosPanel">
 
             <h3>
                 Categorías
@@ -337,6 +349,47 @@ const firebaseConfig = {
 
             });
         };
+
+        // ================= HAMBURGUESA NAV =================
+
+        const navToggle = document.getElementById("navToggle");
+        const navLinks = document.getElementById("navLinks");
+
+        if (navToggle && navLinks) {
+            navToggle.addEventListener("click", () => {
+                navToggle.classList.toggle("open");
+                navLinks.classList.toggle("open");
+            });
+
+            // Cerrar menú al hacer click en un enlace
+            navLinks.querySelectorAll("a").forEach(link => {
+                link.addEventListener("click", () => {
+                    navToggle.classList.remove("open");
+                    navLinks.classList.remove("open");
+                });
+            });
+        }
+
+        // ================= FILTROS MOBILE =================
+
+        const filtrosToggle = document.getElementById("filtrosToggle");
+        const filtrosPanel = document.getElementById("filtrosPanel");
+
+        if (filtrosToggle && filtrosPanel) {
+            filtrosToggle.addEventListener("click", () => {
+                filtrosPanel.classList.toggle("open");
+            });
+
+            // Cerrar filtros al hacer click en un botón
+            filtrosPanel.querySelectorAll("button").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    // Solo cerrar en pantallas pequeñas
+                    if (window.innerWidth <= 1100) {
+                        filtrosPanel.classList.remove("open");
+                    }
+                });
+            });
+        }
 
         // ================= INIT =================
 
