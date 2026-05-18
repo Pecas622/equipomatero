@@ -444,3 +444,8 @@ input[type="file"]::file-selector-button {
     color: var(--text-3);
     text-align: center;
 }
+.form-actions {
+    margin-top: 1rem;
+    display: flex;
+    justify-content: flex-end;
+}

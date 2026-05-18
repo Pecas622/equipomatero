@@ -20,7 +20,7 @@ import {
 
 async function login() {
   const email = document.getElementById("email").value;
-  const pass  = document.getElementById("pass").value;
+  const pass = document.getElementById("pass").value;
 
   if (!email || !pass) {
     Swal.fire("Error", "Completa todos los campos", "error");
@@ -45,7 +45,7 @@ async function logout() {
 
 onAuthStateChanged(auth, (user) => {
   const loginBox = document.getElementById("login-box");
-  const panel    = document.getElementById("admin-panel");
+  const panel = document.getElementById("admin-panel");
 
   if (!loginBox || !panel) return;
 
@@ -78,8 +78,10 @@ function leerImagen(file) {
 async function agregarProducto() {
   const nombre = document.getElementById("prod-nombre").value;
   const precio = document.getElementById("prod-precio").value;
-  const stock  = document.getElementById("prod-stock").value;
+  const stock = document.getElementById("prod-stock").value;
   const categoria = document.getElementById("prod-categoria").value;
+  const descripcion = document.getElementById("prod-descripcion").value;
+  const destacado = document.getElementById("prod-destacado").value === "true";
 
   const fileInput = document.getElementById("prod-img");
   const file = fileInput.files[0];
@@ -96,10 +98,12 @@ async function agregarProducto() {
 
   await addDoc(collection(db, "mates"), {
     nombre,
+    descripcion,
     precio: Number(precio),
     stock: Number(stock) || 0,
     categoria,
-    img
+    img,
+    destacado
   });
 
   Swal.fire("OK", "Producto agregado", "success");
@@ -107,6 +111,8 @@ async function agregarProducto() {
   document.getElementById("prod-nombre").value = "";
   document.getElementById("prod-precio").value = "";
   document.getElementById("prod-stock").value = "";
+  document.getElementById("prod-descripcion").value = "";
+  document.getElementById("prod-destacado").value = "false";
   document.getElementById("prod-img").value = "";
 
   cargarProductos();

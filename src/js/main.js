@@ -60,6 +60,96 @@ function actualizarCart() {
 
 actualizarCart();
 
+/* CARGAR DESTACADOS */
+
+async function cargarDestacados() {
+
+    try {
+
+        const snap = await getDocs(
+            collection(db, "mates")
+        );
+
+        let productos = [];
+
+        snap.forEach(doc => {
+            productos.push({
+                id: doc.id,
+                ...doc.data()
+            });
+        });
+
+        // ⭐ ORDEN: destacados primero
+        productos.sort((a, b) => {
+            return (b.destacado === true) - (a.destacado === true);
+        });
+
+        renderDestacados(productos.slice(0, 3));
+
+    } catch (error) {
+
+        console.error(
+            "Error cargando destacados:",
+            error
+        );
+    }
+}
+
+function renderDestacados(productos) {
+
+    const grid = document.querySelector(
+        ".destacados .productos-grid"
+    );
+
+    if (!grid) return;
+
+    grid.innerHTML = productos.map(p => `
+
+        <div class="producto-card">
+
+            <img 
+                src="${p.img}" 
+                alt="${p.nombre}"
+            >
+
+            <div class="producto-info">
+
+                ${
+                    p.destacado 
+                        ? `<span class="tag">⭐ DESTACADO</span>` 
+                        : ""
+                }
+
+                <h3>${p.nombre}</h3>
+
+                <p>
+                    ${p.descripcion || p.categoria}
+                </p>
+
+                <div class="bottom">
+
+                    <strong>
+                        $${Number(p.precio).toLocaleString()}
+                    </strong>
+
+                    <button>
+                        Agregar
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    `).join("");
+}
+
+// Cargar destacados al iniciar la página
+if (document.querySelector(".destacados")) {
+    cargarDestacados();
+}
+
 /* AGREGAR PRODUCTO */
 
 const botones = document.querySelectorAll(".btn-add");
