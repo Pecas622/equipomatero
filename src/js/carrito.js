@@ -294,7 +294,7 @@ window.enviarWhatsApp = () => {
     );
 
     window.open(
-        `https://wa.me/5492610000000?text=${mensaje}`,
+        `https://wa.me/${window.EQUIPO_MATERO?.whatsapp}?text=${mensaje}`,
         "_blank"
     );
 };

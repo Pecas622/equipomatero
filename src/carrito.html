@@ -231,9 +231,9 @@
 
     </section>
 
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script src="./js/datos.js"></script>
 
 <script>
 
@@ -366,7 +366,7 @@ function renderCart() {
                     <div class="item-price">
 
                         <strong>
-                            $${Number(p.precio).toLocaleString()}
+                            ${formatearPrecio(p.precio)}
                         </strong>
 
                     </div>
@@ -401,12 +401,12 @@ function renderCart() {
         </div>
 
         <h2>
-            $${subtotal.toLocaleString()}
+            ${formatearPrecio(subtotal)}
         </h2>
 
         <div class="summary-row">
             <span>Subtotal</span>
-            <span>$${subtotal.toLocaleString()}</span>
+            <span>${formatearPrecio(subtotal)}</span>
         </div>
 
         <div class="summary-row">
@@ -416,7 +416,7 @@ function renderCart() {
 
         <div class="summary-row total">
             <span>Total</span>
-            <span>$${subtotal.toLocaleString()}</span>
+            <span>${formatearPrecio(subtotal)}</span>
         </div>
 
         <button 
@@ -539,7 +539,7 @@ function finalizarCompra() {
 
     // ===== MENSAJE =====
 
-    const mensaje = encodeURIComponent(
+    const mensaje = (
 
         `🧉 *NUEVO PEDIDO - EQUIPO MATERO*\n\n`
 
@@ -549,7 +549,7 @@ function finalizarCompra() {
 
             `• ${p.nombre}\n` +
             `Cantidad: ${p.cantidad}\n` +
-            `Precio: $${Number(p.precio).toLocaleString()}\n`
+            `Precio: ${formatearPrecio(p.precio)}\n`
 
         ).join("\n")
 
@@ -557,19 +557,15 @@ function finalizarCompra() {
 
         `\n━━━━━━━━━━━━━━\n` +
 
-        `💰 *TOTAL:* $${total.toLocaleString()}\n\n` +
+        `💰 *TOTAL:* ${formatearPrecio(total)}\n\n` +
 
         `Hola! Quiero finalizar esta compra.`
     );
 
-    // ===== TU NÚMERO =====
-
-    const telefono = "5492610000000";
-
     // ===== ABRIR WHATSAPP =====
 
     window.open(
-        `https://wa.me/${telefono}?text=${mensaje}`,
+        linkWhatsApp(mensaje),
         "_blank"
     );
 
@@ -594,23 +590,23 @@ function enviarWhatsApp() {
         0
     );
 
-    const mensaje = encodeURIComponent(
+    const mensaje = (
 
         "🧉 Pedido Equipo Matero\n\n" +
 
         carrito.map(p =>
 
-            `• ${p.nombre} x${p.cantidad} - $${p.precio}`
+            `• ${p.nombre} x${p.cantidad} - ${formatearPrecio(p.precio)}`
 
         ).join("\n")
 
         +
 
-        `\n\nTOTAL: $${total.toLocaleString()}`
+        `\n\nTOTAL: ${formatearPrecio(total)}`
     );
 
     window.open(
-        `https://wa.me/5492610000000?text=${mensaje}`,
+        linkWhatsApp(mensaje),
         "_blank"
     );
 }

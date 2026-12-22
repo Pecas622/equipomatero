@@ -118,6 +118,8 @@
 
     </section>
 
+    <script src="./js/datos.js"></script>
+
     <!-- FIREBASE -->
 
     <script type="module">
@@ -222,6 +224,24 @@ const firebaseConfig = {
 
         let categoriaActiva = "all";
 
+        // Si se llega desde una categoría del inicio (?categoria=mates), arrancar filtrado
+        const categoriaUrl = new URLSearchParams(location.search).get("categoria");
+
+        if (categoriaUrl) {
+
+            const btnCategoria = [...document.querySelectorAll(".filtros button")]
+                .find(b => b.getAttribute("onclick")?.includes(`'${categoriaUrl}'`));
+
+            if (btnCategoria) {
+
+                categoriaActiva = categoriaUrl;
+
+                document
+                    .querySelectorAll(".filtros button")
+                    .forEach(b => b.classList.toggle("active", b === btnCategoria));
+            }
+        }
+
         window.setCategoria = (categoria, btn) => {
 
             categoriaActiva = categoria;
@@ -282,7 +302,7 @@ const firebaseConfig = {
                     </h3>
 
                     <p>
-                        $${Number(producto.precio).toLocaleString()}
+                        ${formatearPrecio(producto.precio)}
                     </p>
 
                     <button 

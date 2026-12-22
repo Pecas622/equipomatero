@@ -712,3 +712,8 @@ section {
         gap: 14px;
     }
 }
+a.categoria {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
