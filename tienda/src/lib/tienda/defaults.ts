@@ -1,0 +1,32 @@
+import type { Settings } from "../types";
+
+// Valores de los ajustes hasta que el panel los cambie.
+export const DEFAULT_SETTINGS: Settings = {
+  whatsapp: "",
+  instagram: "wcoast.mza",
+  email: "",
+  hero_image: "",
+  hero_title: "MADE FOR THE COAST.",
+  hero_subtitle: "Boardshorts importados. Encontrá tu próximo favorito.",
+  about: "",
+  exchange_policy: "",
+  free_shipping_over: 0,
+  pickup_enabled: false,
+  pickup_address: "",
+  transfer_enabled: false,
+  transfer_info: "",
+  transfer_discount_pct: 0,
+  pending_minutes: 60,
+  shipping_mode: "tabla",
+  origin_postal_code: "",
+  origin_street: "",
+  origin_number: "",
+  origin_city: "",
+  origin_province: "Mendoza",
+  sender_name: "",
+  sender_tax_id: "",
+  package_weight_g: 400,
+  package_height_cm: 5,
+  package_width_cm: 25,
+  package_length_cm: 30,
+};
