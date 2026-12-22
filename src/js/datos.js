@@ -3,8 +3,8 @@
 
 window.EQUIPO_MATERO = {
     // Número en formato internacional, sin "+", espacios ni guiones.
-    whatsapp: "5492610000000",
-    instagram: "equipomatero"
+    whatsapp: "5492615874339",
+    instagram: "equipomatero.mza"
 };
 
 window.formatearPrecio = (valor) =>
