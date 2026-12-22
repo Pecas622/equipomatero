@@ -27,7 +27,7 @@ export function Gallery({ images, name }: { images: Img[]; name: string }) {
         aria-label={`Fotos de ${name}`}
       >
         {list.map((img, i) => (
-          <div key={img.id} className="relative aspect-[4/5] w-full shrink-0 snap-start bg-piedra-100">
+          <div key={img.id} className="relative aspect-[4/5] w-full shrink-0 snap-start bg-crema/50">
             <ProductImage path={img.path} alt={img.alt || name} sizes="100vw" priority={i === 0} />
           </div>
         ))}
@@ -36,7 +36,7 @@ export function Gallery({ images, name }: { images: Img[]; name: string }) {
         <div className="mt-3 flex justify-center gap-2 md:hidden">
           {list.map((img, i) => (
             <button key={img.id} onClick={() => go(i)} aria-label={`Foto ${i + 1}`} className="grid h-6 w-6 place-items-center">
-              <span className={`block h-1.5 rounded-full transition-all ${i === active ? "w-5 bg-negro" : "w-1.5 bg-negro/25"}`} />
+              <span className={`block h-1.5 rounded-full transition-all ${i === active ? "w-5 bg-cafe" : "w-1.5 bg-cafe/25"}`} />
             </button>
           ))}
         </div>
@@ -44,7 +44,7 @@ export function Gallery({ images, name }: { images: Img[]; name: string }) {
 
       <div className="hidden gap-3 md:grid md:grid-cols-2">
         {list.map((img, i) => (
-          <div key={img.id} className={`relative aspect-[4/5] bg-piedra-100 ${i === 0 && list.length % 2 === 1 ? "col-span-2" : ""}`}>
+          <div key={img.id} className={`relative aspect-[4/5] overflow-hidden rounded-md bg-crema/50 ${i === 0 && list.length % 2 === 1 ? "col-span-2" : ""}`}>
             <ProductImage path={img.path} alt={img.alt || name} sizes="(min-width:1024px) 35vw, 50vw" priority={i === 0} />
           </div>
         ))}

@@ -54,13 +54,31 @@ export function SettingsForm({ settings, mp, webhookSecret, pixel, photos }: { s
     }
   };
 
+  const setCat = (i: number, patch: Partial<Settings["categories"][number]>) => set("categories", s.categories.map((c, k) => (k === i ? { ...c, ...patch } : c)));
+  const moveCat = (i: number, d: number) => {
+    const list = [...s.categories];
+    [list[i], list[i + d]] = [list[i + d], list[i]];
+    set("categories", list);
+  };
+  const onCategoryPhoto = async (i: number, file?: File) => {
+    const c = s.categories[i];
+    if (!file || !c) return;
+    try {
+      const { path } = await uploadImage<{ path: string }>(file, "/api/admin/ajustes", { categoria: c.slug || "nueva" });
+      setCat(i, { image: path });
+      setMsg({ ok: true, text: "Foto subida. Tocá “Guardar ajustes” para que quede." });
+    } catch (e) {
+      setMsg({ ok: false, text: (e as Error).message });
+    }
+  };
+
   return (
     <div className="grid gap-4 xl:grid-cols-2">
       <Panel>
         <h2 className="mb-3 font-semibold">Portada</h2>
         <div className="space-y-3">
-          <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-verde">
-            {s.hero_image ? <ProductImage path={s.hero_image} alt="Portada" sizes="600px" /> : <p className="grid h-full place-items-center text-[14px] text-hueso/70">Sin foto: se muestra el primer producto destacado</p>}
+          <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-crema">
+            {s.hero_image ? <ProductImage path={s.hero_image} alt="Portada" sizes="600px" /> : <p className="grid h-full place-items-center text-[14px] text-cuero">Sin foto: se usa la foto de la marca</p>}
           </div>
           <div className="flex gap-2">
             {!photos && <p className="text-[13px] text-piedra-600">Para subir fotos falta conectar el almacenamiento.</p>}
@@ -78,9 +96,41 @@ export function SettingsForm({ settings, mp, webhookSecret, pixel, photos }: { s
           {text("whatsapp", "WhatsApp (con código de país, sin +)", { inputMode: "tel", placeholder: "5492611234567" })}
           {text("instagram", "Usuario de Instagram")}
           {text("email", "Email de contacto", { type: "email" })}
-          {area("about", "Texto de Nosotros", 4)}
-          {area("exchange_policy", "Política de cambios", 3, "Ej: Tenés 10 días desde que recibís el pedido para cambiar el talle.")}
+          {area("about", "Texto de Nosotros (la historia de la marca)", 4)}
+          {area("engraving_process", "Cómo es el grabado (se muestra en Personalizados)", 3, "Ej: plazos, técnica, cuidados. Solo lo que sea cierto.")}
+          {area("shipping_info", "Texto de envíos (ficha de producto y Contacto)", 2, "Ej: Despachamos en 48 hs hábiles desde Mendoza.")}
+          {area("payment_info", "Texto de medios de pago (ficha de producto y Contacto)", 2)}
+          {area("exchange_policy", "Política de cambios", 3, "Ej: Tenés 10 días desde que recibís el pedido para cambiar el producto si llegó con algún problema.")}
         </div>
+      </Panel>
+
+      <Panel className="xl:col-span-2">
+        <div className="mb-3 flex items-baseline justify-between gap-3">
+          <h2 className="font-semibold">Categorías</h2>
+          <p className="text-[13px] text-piedra-600">Las primeras tres aparecen en el menú. Sin foto, se usa la del primer producto.</p>
+        </div>
+        <ul className="space-y-3">
+          {s.categories.map((c, i) => (
+            <li key={i} className="grid gap-3 rounded-xl border border-negro/10 p-3 sm:grid-cols-[72px_1fr_1fr_auto] sm:items-start">
+              <label className={`relative block aspect-square w-[72px] cursor-pointer overflow-hidden rounded-lg bg-crema ${photos ? "" : "pointer-events-none"}`} title="Cambiar foto">
+                {c.image ? <ProductImage path={c.image} alt={c.name} sizes="72px" /> : <span className="grid h-full place-items-center px-1 text-center text-[11px] text-cuero">{photos ? "Subir foto" : "Sin foto"}</span>}
+                <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => onCategoryPhoto(i, e.target.files?.[0])} />
+              </label>
+              <div className="space-y-2">
+                <input aria-label="Nombre de la categoría" value={c.name} onChange={(e) => setCat(i, { name: e.target.value })} className="campo" placeholder="Nombre" />
+                <input aria-label="Dirección de la categoría" value={c.slug} onChange={(e) => setCat(i, { slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "") })} className="campo font-mono text-[13px]" placeholder="direccion-web" />
+              </div>
+              <textarea aria-label="Descripción corta" value={c.description} onChange={(e) => setCat(i, { description: e.target.value })} rows={3} className="campo py-2 text-[14px]" placeholder="Descripción corta (opcional)" />
+              <div className="flex gap-1 sm:flex-col">
+                <button type="button" className="btn-borde h-10 min-h-0 px-3" disabled={i === 0} onClick={() => moveCat(i, -1)} aria-label={`Subir ${c.name}`}>↑</button>
+                <button type="button" className="btn-borde h-10 min-h-0 px-3" disabled={i === s.categories.length - 1} onClick={() => moveCat(i, 1)} aria-label={`Bajar ${c.name}`}>↓</button>
+                <button type="button" className="h-10 px-3 text-[13px] text-red-700" onClick={() => set("categories", s.categories.filter((_, k) => k !== i))}>Quitar</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <button type="button" onClick={() => set("categories", [...s.categories, { slug: "", name: "", description: "", image: "", position: s.categories.length }])} className="mt-3 text-[14px] font-medium underline underline-offset-4">+ Agregar categoría</button>
+        <p className="mt-2 text-[12px] text-piedra-600">Si cambiás la dirección de una categoría, revisá que los productos sigan asignados a ella.</p>
       </Panel>
 
       <Panel>

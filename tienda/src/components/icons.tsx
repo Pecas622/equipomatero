@@ -39,3 +39,12 @@ export const MinusIcon = ({ className = "h-4 w-4" }: P) => (
 export const PlusIcon = ({ className = "h-4 w-4" }: P) => (
   <svg viewBox="0 0 24 24" className={className} {...base}><path d="M6 12h12M12 6v12" /></svg>
 );
+export const PenIcon = ({ className = "h-6 w-6" }: P) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="m13.5 6.5 4 4" /></svg>
+);
+export const LeafIcon = ({ className = "h-6 w-6" }: P) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true"><path d="M5 19c8 0 14-5 14-14-9 0-14 6-14 14Z" /><path d="M5 19 13 11" /></svg>
+);
+export const GiftIcon = ({ className = "h-6 w-6" }: P) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true"><rect x="3.5" y="9" width="17" height="11" rx="1" /><path d="M2.5 9h19M12 9v11M12 9S10.5 4 7.5 4.5 7 9 12 9Zm0 0s1.5-5 4.5-4.5S17 9 12 9Z" /></svg>
+);

@@ -5,7 +5,7 @@ import { track } from "@/lib/pixel";
 
 export function PurchasePixel({ orderId, value }: { orderId: string; value: number }) {
   useEffect(() => {
-    const key = `wcoast:compra:${orderId}`;
+    const key = `equipomatero:compra:${orderId}`;
     try {
       if (localStorage.getItem(key)) return;
       localStorage.setItem(key, "1");

@@ -6,6 +6,9 @@ import { requireAdmin } from "@/lib/admin";
 import { orderById, readSettings } from "@/lib/tienda/db";
 import { carrierStatus, providerByCarrier, trackingLink, type TrackingEvent } from "@/lib/envios";
 import { ars } from "@/lib/money";
+import { optionLabel } from "@/lib/cart";
+import { FIELD_LABELS, describeEngraving } from "@/lib/engraving";
+import { ENGRAVING_FIELDS } from "@/lib/types";
 
 export default async function Pedido({ params }: { params: { id: string } }) {
   await requireAdmin();
@@ -19,6 +22,7 @@ export default async function Pedido({ params }: { params: { id: string } }) {
     events = await provider.tracking(o.tracking_code).catch(() => []);
   }
   const link = trackingLink(o.carrier, o.tracking_code);
+  const toEngrave = o.items.flatMap((i) => (i.engraving ? Array.from({ length: i.quantity }, () => ({ name: i.name, size: i.size, engraving: i.engraving! })) : []));
   const history = [...o.events].sort((a, b) => a.created_at.localeCompare(b.created_at));
 
   return (
@@ -29,13 +33,40 @@ export default async function Pedido({ params }: { params: { id: string } }) {
       </PageTitle>
       <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
         <div className="space-y-4">
+          {toEngrave.length > 0 && (
+            <section className="rounded-2xl bg-crema p-5 ring-2 ring-cuero/40" aria-labelledby="para-grabar">
+              <h2 id="para-grabar" className="font-serif text-[22px] text-cafe">Para grabar · {toEngrave.length} {toEngrave.length === 1 ? "unidad" : "unidades"}</h2>
+              <p className="mt-0.5 text-[13px] text-cuero">Revisá letra por letra antes de grabar. Es exactamente lo que escribió el cliente.</p>
+              <ol className="mt-4 grid gap-3 sm:grid-cols-2">
+                {toEngrave.map((u, k) => (
+                  <li key={k} className="rounded-xl bg-white p-4">
+                    <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-cuero">Unidad {k + 1} de {toEngrave.length}</p>
+                    <p className="mt-1 text-[14px] font-medium">{u.name}{optionLabel(u.size) ? ` · ${u.size}` : ""}</p>
+                    <dl className="mt-3 space-y-2">
+                      {ENGRAVING_FIELDS.filter((f) => u.engraving[f]).map((f) => (
+                        <div key={f}>
+                          <dt className="text-[12px] text-piedra-600">{FIELD_LABELS[f]}</dt>
+                          <dd className="select-all break-words font-mono text-[22px] leading-tight text-negro">{u.engraving[f]}</dd>
+                        </div>
+                      ))}
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-negro/5 pt-2 text-[13px]">
+                        {u.engraving.font && <span>Tipografía: <b>{u.engraving.font}</b></span>}
+                        {u.engraving.location && <span>Ubicación: <b>{u.engraving.location}</b></span>}
+                        {u.engraving.design && <span>Diseño: <b>{u.engraving.design}</b></span>}
+                      </div>
+                    </dl>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
           <Panel>
             <h2 className="mb-3 font-semibold">Productos</h2>
             <table className="w-full text-[14px]">
-              <thead className="text-left text-[12px] text-piedra-600"><tr><th className="pb-2">Producto</th><th className="pb-2">Talle</th><th className="pb-2 text-center">Cant.</th><th className="pb-2 text-right">Importe</th></tr></thead>
+              <thead className="text-left text-[12px] text-piedra-600"><tr><th className="pb-2">Producto</th><th className="pb-2">Opción</th><th className="pb-2 text-center">Cant.</th><th className="pb-2 text-right">Importe</th></tr></thead>
               <tbody className="divide-y divide-negro/5">
                 {o.items.map((i, k) => (
-                  <tr key={k}><td className="py-2">{i.name}</td><td className="py-2">{i.size}</td><td className="py-2 text-center">{i.quantity}</td><td className="py-2 text-right tabular-nums">{ars(i.unit_price * i.quantity)}</td></tr>
+                  <tr key={k}><td className="py-2">{i.name}{i.engraving && <span className="mt-0.5 block text-[12px] font-medium text-cuero">Grabado: {describeEngraving(i.engraving)}</span>}</td><td className="py-2">{i.size}</td><td className="py-2 text-center">{i.quantity}</td><td className="py-2 text-right tabular-nums">{ars(i.unit_price * i.quantity)}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -67,7 +98,7 @@ export default async function Pedido({ params }: { params: { id: string } }) {
           <Panel>
             <h2 className="mb-3 font-semibold">Cliente</h2>
             <dl className="space-y-1.5 text-[14px]">
-              <p className="font-medium">{o.customer_name}</p>
+              <p className="font-medium">{o.customer_name} <Link href={`/admin/clientes/${encodeURIComponent(o.email)}`} className="ml-1 text-[13px] font-normal underline underline-offset-4">Ver historial</Link></p>
               <p><a className="link" href={`mailto:${o.email}`}>{o.email}</a></p>
               <p><a className="link" href={`https://wa.me/${o.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener">{o.phone}</a></p>
             </dl>

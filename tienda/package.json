@@ -1,5 +1,5 @@
 {
-  "name": "wcoast",
+  "name": "equipomatero-tienda",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -8,12 +8,12 @@
     "start": "next start -p 3700",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "firebase emulators:exec --only firestore,auth --project demo-wcoast \"npm run seed && vitest run\"",
+    "test": "firebase emulators:exec --only firestore,auth --project demo-equipomatero \"npm run seed && vitest run\"",
     "test:e2e": "playwright test",
     "crear-admin": "node scripts/crear-admin.mjs",
     "test:unit": "vitest run src",
-    "emulador": "firebase emulators:start --only firestore,auth --project demo-wcoast",
-    "seed": "NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-wcoast FIRESTORE_EMULATOR_HOST=127.0.0.1:8085 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 node scripts/seed-emulador.mjs"
+    "emulador": "firebase emulators:start --only firestore,auth --project demo-equipomatero",
+    "seed": "NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-equipomatero FIRESTORE_EMULATOR_HOST=127.0.0.1:8085 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 node scripts/seed-emulador.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^3.0.1",

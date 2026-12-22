@@ -1,9 +1,9 @@
 import { randomBytes } from "node:crypto";
 import type { DocumentSnapshot, Transaction } from "firebase-admin/firestore";
 import { adminDb } from "../firebase/admin";
-import { sortSizes } from "../catalog";
-import { PROVINCES, ORDER_STATUSES, type Product, type ProductImage, type Settings, type Variant } from "../types";
-import { DEFAULT_SETTINGS } from "./defaults";
+import { normalizeConfig } from "../engraving";
+import { PROVINCES, ORDER_STATUSES, SEASONS, type Category, type Engraving, type EngravingConfig, type Product, type ProductImage, type Settings, type Variant } from "../types";
+import { DEFAULT_CATEGORIES, DEFAULT_SETTINGS } from "./defaults";
 import { computeQuote, normalizeCode, productIdOf, type CarrierQuote, type Discount, type QuoteInput, type QuoteResult, type Rate } from "./quote";
 
 // Toda la lectura y escritura de la tienda. Corre solo en el servidor (credenciales de servicio).
@@ -42,13 +42,19 @@ export function toProduct(snap: DocumentSnapshot): Product {
     name: d.name,
     brand: d.brand ?? "",
     description: d.description ?? "",
+    category: d.category ?? "",
+    material: d.material ?? "",
     price: d.price,
     compare_at_price: d.compare_at_price ?? null,
     is_active: Boolean(d.is_active),
     is_featured: Boolean(d.is_featured),
     is_new: Boolean(d.is_new),
+    is_bestseller: Boolean(d.is_bestseller),
+    is_gift: Boolean(d.is_gift),
+    seasons: Array.isArray(d.seasons) ? d.seasons : [],
     position: d.position ?? 0,
     created_at: d.created_at,
+    engraving: normalizeConfig(d.engraving),
     product_images: [...(d.images ?? [])].sort((a, b) => a.position - b.position),
     product_variants: [...(d.variants ?? [])].sort((a, b) => a.position - b.position),
   };
@@ -78,7 +84,10 @@ export async function productById(id: string) {
   return snap.exists ? toProduct(snap) : null;
 }
 
-const settingsFrom = (snap: DocumentSnapshot): Settings => ({ ...DEFAULT_SETTINGS, ...((snap.data() as Partial<Settings>) ?? {}) });
+const settingsFrom = (snap: DocumentSnapshot): Settings => {
+  const s = { ...DEFAULT_SETTINGS, ...((snap.data() as Partial<Settings>) ?? {}) };
+  return { ...s, categories: s.categories?.length ? [...s.categories].sort((a, b) => a.position - b.position) : DEFAULT_CATEGORIES };
+};
 
 export async function readSettings() {
   return settingsFrom(await doc.settings().get());
@@ -146,7 +155,10 @@ export async function saveCarrierQuote(q: Omit<CarrierQuote, "id" | "expires_at"
   return ref.id;
 }
 
-export type OrderItem = { product_id: string; variant_id: string; name: string; size: string; unit_price: number; quantity: number };
+export type OrderItem = {
+  product_id: string; variant_id: string; name: string; size: string; unit_price: number; quantity: number;
+  engraving: Engraving | null; engraving_price: number;
+};
 export type OrderEvent = { kind: string; detail: string; by_user: string | null; created_at: string };
 export type Order = {
   id: string;
@@ -218,17 +230,17 @@ export async function createOrder(items: QuoteInput["items"], customer: Customer
     const q = computeQuote(input, data);
     if (!q.ok) throw new StoreError(q.errors[0]);
 
-    // Descuenta el stock de cada talle dentro del producto.
+    // Descuenta el stock de cada opción dentro del producto (sumando las líneas con distinto grabado).
     for (const snap of productSnaps) {
       const p = data.products.get(snap.id);
       if (!p) continue;
       const mine = q.lines.filter((l) => l.product_id === p.id);
       if (!mine.length) continue;
       const variants = p.product_variants.map((v) => {
-        const l = mine.find((x) => x.variant_id === v.id);
-        if (!l) return v;
-        if (v.stock < l.quantity) throw new StoreError(`Se agotó ${p.name}`);
-        return { ...v, stock: v.stock - l.quantity };
+        const qty = mine.filter((x) => x.variant_id === v.id).reduce((n, x) => n + x.quantity, 0);
+        if (!qty) return v;
+        if (v.stock < qty) throw new StoreError(`Se agotó ${p.name}`);
+        return { ...v, stock: v.stock - qty };
       });
       tx.update(snap.ref, { variants });
     }
@@ -270,7 +282,10 @@ export async function createOrder(items: QuoteInput["items"], customer: Customer
       created_at: now,
       paid_at: null,
       updated_at: now,
-      items: q.lines.map((l) => ({ product_id: l.product_id, variant_id: l.variant_id, name: l.name, size: l.size, unit_price: l.unit_price, quantity: l.quantity })),
+      items: q.lines.map((l) => ({
+        product_id: l.product_id, variant_id: l.variant_id, name: l.name, size: l.size, unit_price: l.unit_price, quantity: l.quantity,
+        engraving: l.engraving, engraving_price: l.engraving_price,
+      })),
       events: [event("creado", customer.payment_method)],
     };
     tx.set(ref, order);
@@ -438,10 +453,13 @@ export async function setShipment(orderId: string, carrier: string, tracking: st
   });
 }
 
-export async function dashboard() {
+const ymd = (iso: string) => new Date(new Date(iso).getTime() - 3 * 3600_000).toISOString().slice(0, 10); // día en Argentina (UTC-3)
+
+export async function dashboard(now = new Date()) {
   const [orders, products] = await Promise.all([listOrders(5000), listAllProducts()]);
   const paid = orders.filter((o) => o.payment_status === "aprobado" && o.status !== "cancelado");
-  const since = Date.now() - 30 * 86400_000;
+  const today = ymd(now.toISOString());
+  const month = today.slice(0, 7);
   const top = new Map<string, { name: string; units: number; amount: number }>();
   for (const o of paid) for (const i of o.items) {
     const t = top.get(i.name) ?? { name: i.name, units: 0, amount: 0 };
@@ -451,26 +469,76 @@ export async function dashboard() {
   }
   const active = products.filter((p) => p.is_active);
   const variants = active.flatMap((p) => p.product_variants.map((v) => ({ name: p.name, size: v.size, stock: v.stock })));
+  const paidOn = (pred: (day: string) => boolean) => paid.filter((o) => o.paid_at && pred(ymd(o.paid_at)));
+  const todayPaid = paidOn((d) => d === today);
+  const monthPaid = paidOn((d) => d.startsWith(month));
+  // Clientes nuevos del mes: su primera compra pagada fue este mes.
+  const firstBuy = new Map<string, string>();
+  for (const o of [...paid].sort((a, b) => (a.paid_at ?? "").localeCompare(b.paid_at ?? ""))) if (!firstBuy.has(o.email)) firstBuy.set(o.email, o.paid_at ?? o.created_at);
+  // Ventas de los últimos 30 días, por día, para el gráfico.
+  const days = Array.from({ length: 30 }, (_, i) => ymd(new Date(now.getTime() - (29 - i) * 86400_000).toISOString()));
+  const byDay = days.map((day) => ({ day, amount: paidOn((d) => d === day).reduce((n, o) => n + o.total, 0) }));
+  const engravingPending = orders.filter((o) => ["pagado", "preparando"].includes(o.status)).reduce((n, o) => n + o.items.filter((i) => i.engraving).reduce((m, i) => m + i.quantity, 0), 0);
   return {
     revenue: paid.reduce((n, o) => n + o.total, 0),
-    revenue_30d: paid.filter((o) => o.paid_at && new Date(o.paid_at).getTime() > since).reduce((n, o) => n + o.total, 0),
+    sales_today: todayPaid.length,
+    revenue_today: todayPaid.reduce((n, o) => n + o.total, 0),
+    sales_month: monthPaid.length,
+    revenue_month: monthPaid.reduce((n, o) => n + o.total, 0),
     sales: paid.length,
     pending: orders.filter((o) => ["pendiente", "pagado", "preparando"].includes(o.status)).length,
     to_ship: orders.filter((o) => ["pagado", "preparando"].includes(o.status)).length,
     completed: orders.filter((o) => o.status === "entregado").length,
+    new_customers_month: [...firstBuy.values()].filter((d) => ymd(d).startsWith(month)).length,
+    engraving_pending: engravingPending,
     units_in_stock: variants.reduce((n, v) => n + v.stock, 0),
     out_of_stock: variants.filter((v) => v.stock === 0).length,
+    by_day: byDay,
     top: [...top.values()].sort((a, b) => b.units - a.units).slice(0, 5),
-    low_stock: variants.filter((v) => v.stock <= 1).sort((a, b) => a.stock - b.stock || a.name.localeCompare(b.name)).slice(0, 8),
+    low_stock: variants.filter((v) => v.stock <= 2).sort((a, b) => a.stock - b.stock || a.name.localeCompare(b.name)).slice(0, 8),
     recent: orders.slice(0, 6),
   };
+}
+
+// Clientes: salen de los pedidos (se compra sin cuenta). Se agrupan por email.
+export type CustomerSummary = {
+  email: string; name: string; phone: string; city: string; province: string;
+  orders: number; paid_orders: number; spent: number; first_at: string; last_at: string; recurring: boolean;
+};
+
+export async function listCustomers(): Promise<CustomerSummary[]> {
+  const orders = await listOrders(5000);
+  const map = new Map<string, CustomerSummary>();
+  for (const o of [...orders].reverse()) {
+    const c = map.get(o.email) ?? { email: o.email, name: o.customer_name, phone: o.phone, city: o.city, province: o.province, orders: 0, paid_orders: 0, spent: 0, first_at: o.created_at, last_at: o.created_at, recurring: false };
+    c.orders++;
+    if (o.payment_status === "aprobado" && o.status !== "cancelado") {
+      c.paid_orders++;
+      c.spent += o.total;
+    }
+    c.name = o.customer_name || c.name;
+    c.phone = o.phone || c.phone;
+    c.city = o.city || c.city;
+    c.province = o.province || c.province;
+    c.last_at = o.created_at;
+    c.recurring = c.paid_orders >= 2;
+    map.set(o.email, c);
+  }
+  return [...map.values()].sort((a, b) => b.last_at.localeCompare(a.last_at));
+}
+
+export async function ordersByEmail(email: string) {
+  const snap = await col.orders().where("email", "==", email.trim().toLowerCase()).get();
+  return snap.docs.map(toOrder).sort((a, b) => b.created_at.localeCompare(a.created_at));
 }
 
 // Productos ------------------------------------------------------------------
 
 export type ProductInput = {
-  name: string; slug: string; brand: string; description: string; price: number; compare_at_price: number | null;
-  is_active: boolean; is_featured: boolean; is_new: boolean; position: number;
+  name: string; slug: string; brand: string; description: string; category: string; material: string;
+  price: number; compare_at_price: number | null;
+  is_active: boolean; is_featured: boolean; is_new: boolean; is_bestseller: boolean; is_gift: boolean; seasons: string[]; position: number;
+  engraving: EngravingConfig;
   variants: { id?: string; size: string; stock: number }[];
 };
 
@@ -481,11 +549,13 @@ function checkProduct(p: ProductInput) {
     throw new StoreError("El precio anterior tiene que ser mayor al precio actual (o dejalo vacío).");
   }
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.slug) || p.slug.length > 80) throw new StoreError("La dirección web solo puede tener letras, números y guiones.");
+  if (!p.variants.length) throw new StoreError("Agregá al menos una opción con su stock (si no tiene opciones, una fila con el nombre \"Único\").");
   const sizes = p.variants.map((v) => v.size.trim());
-  if (sizes.some((s) => !s || s.length > 20)) throw new StoreError("Completá el talle en cada fila.");
-  if (new Set(sizes.map((s) => s.toUpperCase())).size !== sizes.length) throw new StoreError("Hay talles repetidos.");
+  if (sizes.some((s) => !s || s.length > 40)) throw new StoreError("Completá el nombre de cada opción (hasta 40 letras).");
+  if (new Set(sizes.map((s) => s.toUpperCase())).size !== sizes.length) throw new StoreError("Hay opciones repetidas.");
   if (p.variants.some((v) => !Number.isInteger(v.stock) || v.stock < 0 || v.stock > 100000)) throw new StoreError("El stock tiene que ser un número entero.");
-  if (p.variants.length > 40) throw new StoreError("Demasiados talles.");
+  if (p.variants.length > 40) throw new StoreError("Demasiadas opciones.");
+  if (p.engraving.enabled && !p.engraving.fields.length) throw new StoreError("Para habilitar el grabado elegí al menos qué puede escribir el cliente.");
 }
 
 export async function saveProduct(id: string | null, input: ProductInput) {
@@ -496,14 +566,16 @@ export async function saveProduct(id: string | null, input: ProductInput) {
     if (id && !current?.exists) throw new StoreError("El producto ya no existe.");
     if (sameSlug.docs.some((d) => d.id !== ref.id)) throw new StoreError("Ya existe un producto con esa dirección web. Cambiala.");
     const old = current?.exists ? toProduct(current) : null;
-    const order = sortSizes(input.variants.map((v) => v.size.trim()));
-    const variants: Variant[] = input.variants.map((v) => {
+    const variants: Variant[] = input.variants.map((v, i) => {
       const keep = v.id && old?.product_variants.some((x) => x.id === v.id) ? v.id : `${ref.id}~${rid(4)}`;
-      return { id: keep, size: v.size.trim(), stock: v.stock, position: order.indexOf(v.size.trim()) };
+      return { id: keep, size: v.size.trim(), stock: v.stock, position: i };
     });
+    const seasons = input.seasons.filter((x) => SEASONS.some((s) => s.slug === x));
     const row = {
       name: input.name.trim(), slug: input.slug, brand: input.brand.trim().slice(0, 60), description: input.description.trim().slice(0, 4000),
+      category: input.category.trim().slice(0, 40), material: input.material.trim().slice(0, 60),
       price: input.price, compare_at_price: input.compare_at_price, is_active: input.is_active, is_featured: input.is_featured, is_new: input.is_new,
+      is_bestseller: input.is_bestseller, is_gift: input.is_gift, seasons, engraving: normalizeConfig(input.engraving),
       position: Math.trunc(input.position) || 0, variants, updated_at: nowIso(),
     };
     if (old) tx.update(ref, row);
@@ -623,7 +695,8 @@ export function cleanSettings(input: Partial<Settings>): Partial<Settings> {
   const bool = (k: keyof Settings) => {
     if (typeof input[k] === "boolean") (out as Record<string, unknown>)[k] = input[k];
   };
-  str("email", 160); str("hero_image", 500); str("hero_title", 80); str("hero_subtitle", 200); str("about", 4000); str("exchange_policy", 4000);
+  str("email", 160); str("hero_image", 500); str("hero_title", 80); str("hero_subtitle", 200);
+  str("engraving_process", 2000); str("shipping_info", 2000); str("payment_info", 2000); str("about", 4000); str("exchange_policy", 4000);
   str("pickup_address", 200); str("transfer_info", 1000); str("origin_postal_code", 10); str("origin_street", 120); str("origin_number", 20);
   str("origin_city", 80); str("origin_province", 60); str("sender_name", 120); str("sender_tax_id", 20);
   bool("pickup_enabled"); bool("transfer_enabled");
@@ -637,6 +710,21 @@ export function cleanSettings(input: Partial<Settings>): Partial<Settings> {
   if (input.package_width_cm !== undefined) out.package_width_cm = clampInt(input.package_width_cm, 1, 150, 25);
   if (input.package_length_cm !== undefined) out.package_length_cm = clampInt(input.package_length_cm, 1, 150, 30);
   if (input.shipping_mode && ["tabla", "andreani", "correo-argentino"].includes(input.shipping_mode)) out.shipping_mode = input.shipping_mode;
+  if (Array.isArray(input.categories)) out.categories = cleanCategories(input.categories);
+  return out;
+}
+
+export function cleanCategories(list: Partial<Category>[]): Category[] {
+  const seen = new Set<string>();
+  const out: Category[] = [];
+  for (const [i, c] of list.slice(0, 20).entries()) {
+    const name = String(c?.name ?? "").trim().slice(0, 40);
+    const slug = String(c?.slug ?? "").trim().toLowerCase().slice(0, 40);
+    if (!name || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || seen.has(slug)) continue;
+    seen.add(slug);
+    out.push({ slug, name, description: String(c?.description ?? "").trim().slice(0, 200), image: String(c?.image ?? "").trim().slice(0, 500), position: i });
+  }
+  if (!out.length) throw new StoreError("Tiene que haber al menos una categoría.");
   return out;
 }
 

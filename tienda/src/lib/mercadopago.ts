@@ -30,14 +30,14 @@ export type PreferenceInput = {
 export function buildPreference(o: PreferenceInput) {
   const back = `${o.siteUrl}/pedido/${o.token}`;
   return {
-    items: [{ id: o.orderId, title: `WCOAST · Pedido #${o.orderNumber}`, quantity: 1, unit_price: o.total, currency_id: "ARS" }],
+    items: [{ id: o.orderId, title: `Equipo Matero · Pedido #${o.orderNumber}`, quantity: 1, unit_price: o.total, currency_id: "ARS" }],
     payer: { email: o.email, name: o.name },
     external_reference: o.orderId,
     metadata: { order_id: o.orderId },
     back_urls: { success: back, pending: back, failure: back },
     auto_return: "approved",
     notification_url: `${o.siteUrl}/api/mp/webhook`,
-    statement_descriptor: "WCOAST",
+    statement_descriptor: "EQUIPOMATERO",
     expires: true,
     expiration_date_to: new Date(Date.now() + 1000 * 60 * 60 * 24).toISOString(),
   };

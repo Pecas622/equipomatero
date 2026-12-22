@@ -15,10 +15,16 @@ export const PUT = adminRoute(async (req) => {
   refreshStoreNow();
 });
 
-// Foto de portada del inicio.
+// Foto de portada del inicio, o de una categoría (con el campo "categoria": se guarda al tocar "Guardar ajustes").
 export const POST = adminRoute(async (req) => {
-  const file = (await req.formData()).get("file");
+  const form = await req.formData();
+  const file = form.get("file");
   if (!(file instanceof File)) throw new StoreError("Falta la foto.");
+  const categoria = String(form.get("categoria") ?? "");
+  if (categoria) {
+    if (!/^[a-z0-9-]{1,40}$/.test(categoria)) throw new StoreError("Categoría no válida.");
+    return { path: await uploadPhoto(file, `categoria-${categoria}`) };
+  }
   const before = (await readSettings()).hero_image;
   const url = await uploadPhoto(file, "portada");
   await saveSettings({ hero_image: url });

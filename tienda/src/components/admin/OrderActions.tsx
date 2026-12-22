@@ -5,7 +5,7 @@ import { useState } from "react";
 import { CARRIERS } from "@/lib/envios/carriers";
 import { adminFetch } from "@/lib/upload";
 import { ORDER_STATUSES } from "@/lib/types";
-import { Panel } from "./ui";
+import { Panel, STATUS_LABEL } from "./ui";
 
 type O = { id: string; status: string; carrier: string; tracking_code: string; shipping_label_url: string; delivery: string; payment_status: string };
 
@@ -28,7 +28,7 @@ export function OrderActions({ order: o, carriers, originReady }: { order: O; ca
       return setMsg({ ok: false, text: (e as Error).message });
     }
     setBusy(false);
-    setMsg({ ok: true, text: `Estado: ${status}.` });
+    setMsg({ ok: true, text: `Estado: ${STATUS_LABEL[status] ?? status}.` });
     router.refresh();
   };
 
@@ -51,12 +51,12 @@ export function OrderActions({ order: o, carriers, originReady }: { order: O; ca
       <div className="flex flex-wrap gap-1.5">
         {ORDER_STATUSES.map((s) => (
           <button key={s} disabled={busy || closed || s === o.status} onClick={() => setStatus(s)}
-            className={`rounded-full px-3 py-2 text-[13px] font-medium capitalize ring-1 transition-colors ${s === o.status ? "bg-negro text-hueso ring-negro" : s === "cancelado" ? "text-red-700 ring-red-200 hover:bg-red-50" : "ring-negro/15 hover:ring-negro"} disabled:cursor-default`}>
-            {s}
+            className={`rounded-full px-3 py-2 text-[13px] font-medium ring-1 transition-colors ${s === o.status ? "bg-negro text-hueso ring-negro" : s === "cancelado" ? "text-red-700 ring-red-200 hover:bg-red-50" : "ring-negro/15 hover:ring-negro"} disabled:cursor-default`}>
+            {STATUS_LABEL[s]}
           </button>
         ))}
       </div>
-      {o.payment_status === "pendiente" && !closed && <p className="mt-2 text-[13px] text-piedra-600">Si cobraste por transferencia, marcá “pagado”.</p>}
+      {o.payment_status === "pendiente" && !closed && <p className="mt-2 text-[13px] text-piedra-600">Si cobraste por transferencia, marcá “Pagado”.</p>}
 
       {o.delivery === "envio" && !closed && (
         <div className="mt-5 border-t border-negro/5 pt-4">

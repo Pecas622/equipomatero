@@ -1,7 +1,8 @@
-import type { Product, QuoteLine, Settings } from "../types";
+import { checkEngraving, lineKey } from "../engraving";
+import { NO_ENGRAVING, type Engraving, type Product, type QuoteLine, type Settings } from "../types";
 
 // Cálculo del total de un carrito. Corre solo en el servidor, con los datos leídos de la base:
-// lo que manda el navegador es únicamente qué talle y cuántas unidades.
+// lo que manda el navegador es únicamente qué opción, cuántas unidades y qué grabado.
 
 export type Discount = {
   id: string;
@@ -22,7 +23,7 @@ export type Rate = { province: string; price: number; eta: string; enabled: bool
 export type CarrierQuote = { id: string; carrier: string; service: string; postal_code: string; price: number; eta: string; expires_at: string };
 
 export type QuoteInput = {
-  items: { variant_id: string; quantity: number }[];
+  items: { variant_id: string; quantity: number; engraving?: Engraving | null }[];
   code: string | null;
   province: string | null;
   postal_code: string | null;
@@ -60,7 +61,7 @@ export type QuoteResult = {
 export const MAX_LINES = 30;
 export const MAX_QTY = 10;
 
-// Los talles se guardan dentro del producto y su id empieza con el id del producto: "<producto>~<talle>".
+// Las opciones se guardan dentro del producto y su id empieza con el id del producto: "<producto>~<opción>".
 export const productIdOf = (variantId: string) => {
   const i = variantId.indexOf("~");
   return i > 0 ? variantId.slice(0, i) : "";
@@ -93,27 +94,43 @@ export function computeQuote(input: QuoteInput, data: QuoteData): QuoteResult {
 
   let subtotal = 0;
   const seen = new Set<string>();
+  const units = new Map<string, number>(); // unidades pedidas por opción, sumando todas sus líneas
   for (const item of input.items) {
     const product = data.products.get(productIdOf(item.variant_id));
     const variant = product?.product_variants.find((v) => v.id === item.variant_id);
-    if (!product || !variant || !product.is_active || seen.has(item.variant_id)) {
+    if (!product || !variant || !product.is_active) {
       errors.push("Un producto del carrito ya no está disponible.");
       continue;
     }
-    seen.add(item.variant_id);
+    const checked = checkEngraving(product.engraving ?? NO_ENGRAVING, item.engraving, product.name);
+    if (!checked.ok) {
+      errors.push(checked.error);
+      continue;
+    }
+    const key = lineKey(variant.id, checked.value);
+    if (seen.has(key)) {
+      errors.push("Hay un producto repetido en el carrito.");
+      continue;
+    }
+    seen.add(key);
     const qty = item.quantity;
     if (!Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) {
       errors.push(`Cantidad inválida para ${product.name}.`);
       continue;
     }
-    if (qty > variant.stock) {
-      errors.push(variant.stock === 0 ? `${product.name} talle ${variant.size} se agotó.` : `De ${product.name} talle ${variant.size} quedan ${variant.stock}.`);
-    }
+    units.set(variant.id, (units.get(variant.id) ?? 0) + qty);
+    const engravingPrice = checked.value ? product.engraving.price : 0;
+    const unit = product.price + engravingPrice;
     lines.push({
-      variant_id: variant.id, product_id: product.id, name: product.name, slug: product.slug, size: variant.size,
-      unit_price: product.price, quantity: qty, stock: variant.stock, line_total: product.price * qty,
+      key, variant_id: variant.id, product_id: product.id, name: product.name, slug: product.slug, size: variant.size,
+      unit_price: unit, engraving: checked.value, engraving_price: engravingPrice, quantity: qty, stock: variant.stock, line_total: unit * qty,
     });
-    subtotal += product.price * qty;
+    subtotal += unit * qty;
+  }
+  for (const [variantId, n] of units) {
+    const l = lines.find((x) => x.variant_id === variantId)!;
+    const label = l.size ? `${l.name} (${l.size})` : l.name;
+    if (n > l.stock) errors.push(l.stock === 0 ? `${label} se agotó.` : `De ${label} quedan ${l.stock}.`);
   }
 
   // Cupón ingresado

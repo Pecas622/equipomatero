@@ -1,26 +1,35 @@
 import { expect, test } from "@playwright/test";
 
-test("compra completa sin cuenta y el admin la ve", async ({ page, isMobile }, info) => {
-  const size = info.project.name === "celular" ? "32" : "36"; // talles distintos para no pisar el stock entre proyectos
+test("compra con grabado sin cuenta y el admin ve qué grabar", async ({ page }, info) => {
+  const option = info.project.name === "celular" ? "Negro" : "Natural"; // opciones distintas para no pisar el stock entre proyectos
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /made for the coast/i })).toBeVisible();
-  await page.getByRole("link", { name: /explorar colección/i }).click();
+  await expect(page.getByRole("heading", { name: /parte de nuestra identidad/i })).toBeVisible();
+  await page.getByRole("link", { name: /explorar colección/i }).first().click();
+  await expect(page).toHaveURL(/\/tienda/);
 
-  if (isMobile) await page.getByRole("button", { name: /^Filtros/ }).click();
-  await page.getByRole("button", { name: "34", exact: true }).click();
-  await expect(page).toHaveURL(/talle=34/);
-  await expect(page.getByText("Producto de prueba 3")).toHaveCount(0); // su 34 está agotado
+  await page.getByRole("button", { name: /^Filtros/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Marrón", exact: true }).click();
+  await expect(page).toHaveURL(/opcion=Marr/);
+  await page.getByRole("button", { name: "Ver productos" }).click();
+  await expect(page.getByText("Mate de prueba 5")).toBeVisible();
+  await expect(page.getByText("Mate de prueba 3")).toHaveCount(0); // su Marrón está agotado
 
-  await page.goto("/producto/producto-de-prueba-3");
-  await expect(page.getByRole("radio", { name: "Talle 34, agotado" })).toBeDisabled();
-  await page.getByRole("button", { name: "Agregar al carrito" }).click();
-  await expect(page.getByText("Elegí un talle para seguir.")).toBeVisible();
-  await page.getByRole("radio", { name: `Talle ${size}` }).click();
+  await page.goto("/producto/mate-de-prueba-3");
+  await expect(page.getByRole("radio", { name: "Marrón, agotado" })).toBeDisabled();
+  await page.getByRole("button", { name: /^Agregar al carrito/ }).click();
+  await expect(page.getByText("Elegí una opción para seguir.")).toBeVisible();
+  await page.getByRole("radio", { name: option, exact: true }).click();
+  await page.getByLabel("Quiero grabarlo").check();
+  await page.getByLabel(/^Nombre/).fill("Ana");
+  await page.getByRole("button", { name: "Clásica" }).click();
+  await page.getByRole("button", { name: "Frente" }).click();
+  await expect(page.getByText(/Vas a pedir:\s*«Ana»/)).toBeVisible();
   await page.getByRole("button", { name: "Sumar uno" }).click();
-  await page.getByRole("button", { name: "Agregar al carrito" }).click();
+  await page.getByRole("button", { name: /^Agregar al carrito/ }).click();
 
   const drawer = page.getByRole("dialog", { name: "Carrito" });
-  await expect(drawer.getByText(`Talle ${size}`)).toBeVisible();
+  await expect(drawer.getByText(option, { exact: true })).toBeVisible();
+  await expect(drawer.getByText(/Grabado: Nombre: «Ana»/)).toBeVisible();
   await drawer.getByRole("link", { name: "Finalizar compra" }).click();
 
   await page.getByLabel("Nombre y apellido").fill("Ana Prueba");
@@ -34,31 +43,35 @@ test("compra completa sin cuenta y el admin la ve", async ({ page, isMobile }, i
   await page.getByRole("button", { name: "Aplicar" }).click();
   await expect(page.getByText("Cupón PRUEBA10 aplicado.")).toBeVisible();
   await page.getByText(/Transferencia bancaria/).click();
-  // 2 × 64.000 = 128.000; -10% cupón = 115.200; -10% transferencia sobre eso = 103.680; envío 9.000
-  await expect(page.locator("dl").getByText("$ 112.680")).toBeVisible();
-  if (isMobile) await page.mouse.wheel(0, 2000);
+  // 2 × (64.000 + 5.000 de grabado) = 138.000; -10% cupón = 124.200; -10% transferencia = 111.780; envío de prueba 9.000
+  await expect(page.locator("dl").getByText("$ 120.780")).toBeVisible();
   await page.getByRole("button", { name: "Confirmar pedido" }).click();
 
   await expect(page.getByRole("heading", { name: "Falta la transferencia" })).toBeVisible();
-  await expect(page.getByText("Alias de prueba: WCOAST.PRUEBA")).toBeVisible();
+  await expect(page.getByText("Alias de prueba: EQUIPOMATERO.PRUEBA")).toBeVisible();
+  await expect(page.getByText(/Grabado: Nombre: «Ana»/)).toBeVisible();
   const number = (await page.getByText(/^Pedido #\d+$/).first().textContent())!.replace(/\D/g, "");
 
   // Panel
   await page.goto("/admin");
   await expect(page).toHaveURL(/admin\/login/);
-  await page.getByLabel("Email").fill("admin@wcoast.test");
+  await page.getByLabel("Email").fill("admin@equipomatero.test");
   await page.getByLabel("Contraseña").fill("demo1234");
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page.getByRole("heading", { name: "Tablero" })).toBeVisible();
   await page.goto("/admin/pedidos");
   await page.getByRole("link", { name: `#${number}` }).click();
-  await page.getByRole("button", { name: "pagado", exact: true }).click();
-  await expect(page.getByText("Estado: pagado.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Para grabar · 2 unidades" })).toBeVisible();
+  await expect(page.getByText("Unidad 2 de 2")).toBeVisible();
+  await page.getByRole("button", { name: "Pagado", exact: true }).click();
+  await expect(page.getByText("Estado: Pagado.")).toBeVisible();
+  await page.goto("/admin/clientes");
+  await expect(page.getByRole("link", { name: "Ana Prueba" })).toBeVisible();
 });
 
 test("un cliente sin permiso no entra al panel", async ({ page }) => {
   await page.goto("/admin/login");
-  await page.getByLabel("Email").fill("cliente@wcoast.test");
+  await page.getByLabel("Email").fill("cliente@equipomatero.test");
   await page.getByLabel("Contraseña").fill("demo1234");
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page.getByText("Tu usuario no tiene acceso al panel")).toBeVisible();

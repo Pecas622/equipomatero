@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { optionLabel } from "@/lib/cart";
 import { PurchasePixel } from "@/components/PurchasePixel";
+import { describeEngraving } from "@/lib/engraving";
 import { getSettings, whatsappLink } from "@/lib/data";
 import { trackingLink } from "@/lib/envios";
 import { getPayment, mpEnabled } from "@/lib/mercadopago";
@@ -42,7 +44,7 @@ export default async function Pedido({ params, searchParams }: { params: { token
   const retry = !paid && !cancelled && o.payment_method === "mercadopago" && o.mp_preference_id
     ? `https://www.mercadopago.com.ar/checkout/v1/redirect?pref_id=${encodeURIComponent(o.mp_preference_id)}`
     : null;
-  const wa = whatsappLink(s.whatsapp, `Hola WCOAST, te escribo por mi pedido #${o.number}`);
+  const wa = whatsappLink(s.whatsapp, `Hola Equipo Matero, te escribo por mi pedido #${o.number}`);
   const track = trackingLink(o.carrier, o.tracking_code);
   const step = STEPS.indexOf(o.status);
   const failed = searchParams.pago === "error" || searchParams.status === "rejected" || searchParams.collection_status === "rejected";
@@ -98,7 +100,10 @@ export default async function Pedido({ params, searchParams }: { params: { token
         <ul className="space-y-2 text-[15px]">
           {o.items.map((i, k) => (
             <li key={k} className="flex justify-between gap-4">
-              <span>{i.quantity} × {i.name} <span className="text-piedra-600">· Talle {i.size}</span></span>
+              <span>
+                {i.quantity} × {i.name}{optionLabel(i.size) && <span className="text-piedra-600"> · {i.size}</span>}
+                {i.engraving && <span className="mt-0.5 block text-[13px] text-cuero">Grabado: {describeEngraving(i.engraving)}</span>}
+              </span>
               <span className="tabular-nums">{ars(i.unit_price * i.quantity)}</span>
             </li>
           ))}

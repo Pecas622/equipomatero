@@ -60,7 +60,7 @@ export const correoArgentino: ShippingProvider = {
 
   async createShipment(s) {
     const dest = splitAddress(s.address);
-    const ext = `WCOAST-${s.orderNumber}`;
+    const ext = `EM-${s.orderNumber}`;
     await http(
       `${base()}/shipping/import`,
       {
@@ -97,5 +97,5 @@ export const correoArgentino: ShippingProvider = {
     return [];
   },
 
-  trackingUrl: (code) => (code.startsWith("WCOAST-") ? "" : `https://www.correoargentino.com.ar/formularios/e-commerce?id=${encodeURIComponent(code)}`),
+  trackingUrl: (code) => (code.startsWith("EM-") ? "" : `https://www.correoargentino.com.ar/formularios/e-commerce?id=${encodeURIComponent(code)}`),
 };

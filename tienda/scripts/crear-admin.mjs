@@ -1,5 +1,5 @@
 // Crea (o habilita) un administrador del panel en el proyecto Firebase de la tienda.
-// Uso: node --env-file=.env.local scripts/crear-admin.mjs dueno@wcoast.com "una-clave-segura"
+// Uso: node --env-file=.env.local scripts/crear-admin.mjs dueno@equipomatero.com "una-clave-segura"
 import { cert, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";

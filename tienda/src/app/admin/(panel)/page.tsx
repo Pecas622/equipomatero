@@ -3,6 +3,7 @@ import { Badge, Panel, PageTitle, fecha } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin";
 import { ars } from "@/lib/money";
 import { dashboard } from "@/lib/tienda/db";
+import { SalesChart } from "@/components/admin/SalesChart";
 
 export default async function Dashboard() {
   await requireAdmin();
@@ -12,12 +13,22 @@ export default async function Dashboard() {
   return (
     <>
       <PageTitle title="Tablero" />
+      {d.engraving_pending > 0 && (
+        <Link href="/admin/pedidos?estado=abiertos" className="mb-4 flex items-center justify-between rounded-2xl bg-crema px-5 py-4 text-cafe ring-1 ring-cuero/30">
+          <span><b>{d.engraving_pending} {d.engraving_pending === 1 ? "unidad para grabar" : "unidades para grabar"}</b> en pedidos pagados o en preparación.</span>
+          <span className="text-[14px] underline underline-offset-4">Ver pedidos</span>
+        </Link>
+      )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi label="Ingresos (30 días)" value={ars(d.revenue_30d)} sub={`Total histórico ${ars(d.revenue)}`} strong />
-        <Kpi label="Ventas pagadas" value={String(d.sales)} sub={`${d.completed} entregadas`} />
-        <Kpi label="Pedidos pendientes" value={String(d.pending)} sub={`${d.to_ship} para despachar`} href="/admin/pedidos?estado=abiertos" />
-        <Kpi label="Stock disponible" value={`${d.units_in_stock} u.`} sub={`${d.out_of_stock} talles agotados`} href="/admin/productos" />
+        <Kpi label="Ventas de hoy" value={ars(d.revenue_today)} sub={`${d.sales_today} ${d.sales_today === 1 ? "pedido pagado" : "pedidos pagados"}`} strong />
+        <Kpi label="Ventas del mes" value={ars(d.revenue_month)} sub={`${d.sales_month} pedidos · total histórico ${ars(d.revenue)}`} />
+        <Kpi label="Pedidos pendientes" value={String(d.pending)} sub={`${d.to_ship} para despachar · ${d.completed} entregados`} href="/admin/pedidos?estado=abiertos" />
+        <Kpi label="Clientes nuevos (mes)" value={String(d.new_customers_month)} sub={`${d.units_in_stock} u. en stock · ${d.out_of_stock} opciones agotadas`} href="/admin/clientes" />
       </div>
+      <Panel className="mt-4">
+        <div className="mb-3 flex items-baseline justify-between"><h2 className="font-semibold">Ingresos de los últimos 30 días</h2><span className="text-[13px] text-piedra-600">Solo pedidos pagados</span></div>
+        <SalesChart data={d.by_day} />
+      </Panel>
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.3fr_1fr]">
         <Panel>
           <div className="mb-3 flex items-center justify-between"><h2 className="font-semibold">Últimos pedidos</h2><Link href="/admin/pedidos" className="text-[14px] underline underline-offset-4">Ver todos</Link></div>
@@ -44,7 +55,7 @@ export default async function Dashboard() {
                 {d.top.map((t) => (
                   <li key={t.name} className="text-[14px]">
                     <div className="flex justify-between gap-3"><span className="truncate">{t.name}</span><span className="tabular-nums text-piedra-600">{t.units} u.</span></div>
-                    <div className="mt-1 h-1.5 rounded-full bg-negro/5"><div className="h-full rounded-full bg-verde" style={{ width: `${(t.units / maxTop) * 100}%` }} /></div>
+                    <div className="mt-1 h-1.5 rounded-full bg-negro/5"><div className="h-full rounded-full bg-cuero" style={{ width: `${(t.units / maxTop) * 100}%` }} /></div>
                   </li>
                 ))}
               </ul>

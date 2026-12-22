@@ -1,54 +1,55 @@
+import { checkEngraving, lineKey, normalizeConfig } from "./engraving";
 import type { Product, Quote, Settings } from "./types";
+import { NO_ENGRAVING } from "./types";
 import { DEFAULT_SETTINGS } from "./tienda/defaults";
 import type { QuoteRequest } from "./quote-server";
 
-// Modo demostración: sin base de datos conectada, la tienda muestra productos de prueba
+// Modo demostración: sin base de datos conectada, la tienda muestra el catálogo de muestra
 // y no toma pedidos. Se apaga solo al cargar NEXT_PUBLIC_FIREBASE_PROJECT_ID.
 export const isDemo = () => !process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
 
-export const DEMO_NOTICE = "Tienda de demostración: los productos son de prueba y todavía no se pueden hacer compras.";
+export const DEMO_NOTICE = "Vista previa: todavía no se pueden hacer compras. Los 3 mates son los del sitio actual; el producto «de prueba» muestra cómo funciona el grabado.";
 
 export const demoSettings: Settings = DEFAULT_SETTINGS;
 
-const SIZES: [string, number][] = [["30", 2], ["32", 3], ["34", 4], ["36", 2], ["38", 1]];
-const BASE: [number, number, number | null, boolean, boolean][] = [
-  // n, precio, precio anterior, destacado, novedad
-  [1, 59000, null, true, true],
-  [2, 52000, 61000, true, false],
-  [3, 64000, null, true, true],
-  [4, 48000, null, true, false],
-  [5, 57000, null, false, false],
-  [6, 61000, null, false, false],
-];
+const base = {
+  brand: "Equipo Matero", compare_at_price: null, is_active: true, is_new: false, is_bestseller: false, is_gift: false, seasons: [] as string[],
+  engraving: NO_ENGRAVING, category: "mates", material: "",
+};
 
-export const demoProducts: Product[] = BASE.map(([n, price, compare, featured, isNew]) => {
-  const id = `00000000-0000-4000-8000-00000000000${n}`;
-  const name = `Producto de prueba ${n}`;
-  return {
-    id,
-    slug: `producto-de-prueba-${n}`,
-    name,
-    brand: "Marca de prueba",
-    description: "Descripción de prueba. Se edita desde el panel.",
-    price,
-    compare_at_price: compare,
-    is_active: true,
-    is_featured: featured,
-    is_new: isNew,
-    position: n,
-    created_at: new Date(Date.UTC(2026, 11, 22 - n)).toISOString(),
-    product_images: [
-      { id: `${id}-i0`, path: `/prueba/short-${n}.svg`, alt: name, position: 0 },
-      { id: `${id}-i1`, path: `/prueba/short-${n === 6 ? 1 : n + 1}.svg`, alt: `${name} (otra vista)`, position: 1 },
+// Los 3 mates reales que hoy están en la web de Equipo Matero (nombre, precio, descripción, stock y foto).
+export const demoProducts: Product[] = [
+  {
+    ...base, id: "SGOE28bDvubnqRAi63Ib", slug: "torpedo-premium", name: "Torpedo premium", description: "Mate torpedo premium",
+    price: 34000, is_featured: true, position: 1, created_at: "2026-12-01T00:00:00Z",
+    product_images: [{ id: "t0", path: "/productos/torpedo-premium.jpg", alt: "Mate Torpedo premium", position: 0 }],
+    product_variants: [{ id: "SGOE28bDvubnqRAi63Ib~unico", size: "Único", stock: 4, position: 0 }],
+  },
+  {
+    ...base, id: "qvvfOQwjxqR8G2ckKCaH", slug: "imperial", name: "Imperial", description: "Mate artesanal premium",
+    price: 25000, is_featured: true, position: 2, created_at: "2026-12-02T00:00:00Z",
+    product_images: [{ id: "i0", path: "/productos/imperial.jpg", alt: "Mate Imperial", position: 0 }],
+    product_variants: [{ id: "qvvfOQwjxqR8G2ckKCaH~unico", size: "Único", stock: 21, position: 0 }],
+  },
+  {
+    ...base, id: "kpFwRoAJED6khpCcZjxs", slug: "mate-camionero", name: "Mate Camionero", description: "Camionero ideal para tomar en familia",
+    price: 28000, is_featured: false, position: 3, created_at: "2026-12-03T00:00:00Z",
+    product_images: [{ id: "c0", path: "/productos/mate-camionero.jpg", alt: "Mate Camionero", position: 0 }],
+    product_variants: [{ id: "kpFwRoAJED6khpCcZjxs~unico", size: "Único", stock: 4, position: 0 }],
+  },
+  {
+    // Producto de prueba, solo para ver el grabado en la vista previa. No existe en la tienda real.
+    ...base, id: "prueba-grabado", slug: "producto-de-prueba-grabado", name: "Producto de prueba (grabado)",
+    description: "Producto de prueba para mostrar cómo funciona el grabado. Las opciones, tipografías y el recargo se configuran desde el panel.",
+    price: 10000, is_featured: false, is_new: true, position: 4, created_at: "2026-12-04T00:00:00Z",
+    engraving: normalizeConfig({ enabled: true, fields: ["nombre", "iniciales", "texto"], max_length: 18, fonts: ["Clásica", "Moderna", "Manuscrita"], locations: ["Frente", "Virola"], designs: [], price: 0 }),
+    product_images: [],
+    product_variants: [
+      { id: "prueba-grabado~a", size: "Opción A", stock: 5, position: 0 },
+      { id: "prueba-grabado~b", size: "Opción B", stock: 0, position: 1 },
     ],
-    product_variants: SIZES.map(([size, stock], i) => ({
-      id: `${id.slice(0, -2)}${n}${i}`,
-      size,
-      stock: n === 6 || (n === 3 && size === "34") ? 0 : stock,
-      position: i + 1,
-    })),
-  } as Product;
-});
+  },
+] as Product[];
 
 export function demoQuote(req: QuoteRequest): Quote {
   const errors: string[] = [];
@@ -56,9 +57,18 @@ export function demoQuote(req: QuoteRequest): Quote {
     for (const p of demoProducts) {
       const v = p.product_variants.find((x) => x.id === it.variant_id);
       if (!v) continue;
+      const e = checkEngraving(p.engraving, it.engraving, p.name);
+      if (!e.ok) {
+        errors.push(e.error);
+        return [];
+      }
       const quantity = Math.max(0, Math.min(it.quantity, v.stock));
-      if (it.quantity > v.stock) errors.push(`${p.name} talle ${v.size}: quedan ${v.stock}.`);
-      return [{ variant_id: v.id, product_id: p.id, name: p.name, slug: p.slug, size: v.size, unit_price: p.price, quantity, stock: v.stock, line_total: p.price * quantity }];
+      if (it.quantity > v.stock) errors.push(`${p.name}: quedan ${v.stock}.`);
+      const extra = e.value ? p.engraving.price : 0;
+      return [{
+        key: lineKey(v.id, e.value), variant_id: v.id, product_id: p.id, name: p.name, slug: p.slug, size: v.size,
+        unit_price: p.price + extra, engraving: e.value, engraving_price: extra, quantity, stock: v.stock, line_total: (p.price + extra) * quantity,
+      }];
     }
     errors.push("Un producto del carrito ya no está disponible.");
     return [];

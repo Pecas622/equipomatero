@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Badge, PageTitle, fecha } from "@/components/admin/ui";
+import { Badge, PageTitle, STATUS_LABEL, fecha } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin";
 import { ars } from "@/lib/money";
 import { listOrders } from "@/lib/tienda/db";
 import { ORDER_STATUSES } from "@/lib/types";
 
-const TABS = [{ v: "abiertos", l: "Abiertos" }, { v: "", l: "Todos" }, ...ORDER_STATUSES.map((s) => ({ v: s, l: s[0].toUpperCase() + s.slice(1) }))];
+const TABS = [{ v: "abiertos", l: "Abiertos" }, { v: "", l: "Todos" }, ...ORDER_STATUSES.map((s) => ({ v: s, l: STATUS_LABEL[s] }))];
 
 export default async function Pedidos({ searchParams }: { searchParams: { estado?: string; q?: string } }) {
   await requireAdmin();
@@ -38,7 +38,8 @@ export default async function Pedidos({ searchParams }: { searchParams: { estado
                 <td className="p-3 font-semibold"><Link href={`/admin/pedidos/${o.id}`} className="link">#{o.number}</Link></td>
                 <td className="whitespace-nowrap p-3 text-piedra-600">{fecha(o.created_at)}</td>
                 <td className="p-3">{o.customer_name}<span className="block text-[12px] text-piedra-600">{o.delivery === "retiro" ? "Retira" : o.province}</span></td>
-                <td className="max-w-[220px] p-3 text-[13px]">{o.items.map((i) => `${i.quantity}× ${i.name} (${i.size})`).join(", ")}</td>
+                <td className="max-w-[220px] p-3 text-[13px]">{o.items.map((i) => `${i.quantity}× ${i.name}${/^[úu]nic[oa]$/i.test(i.size) ? "" : ` (${i.size})`}`).join(", ")}
+                  {o.items.some((i) => i.engraving) && <span className="mt-1 inline-block rounded-full bg-crema px-2 py-0.5 text-[11px] font-semibold text-cafe">Lleva grabado</span>}</td>
                 <td className="p-3"><Badge value={o.payment_status} /><span className="block pt-1 text-[12px] text-piedra-600">{o.payment_method === "mercadopago" ? "Mercado Pago" : "Transferencia"}</span></td>
                 <td className="p-3"><Badge value={o.status} /></td>
                 <td className="p-3 text-right font-medium tabular-nums">{ars(o.total)}</td>

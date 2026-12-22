@@ -37,7 +37,7 @@ function LoginForm() {
     return (
       <div className="w-full max-w-sm space-y-4 text-center">
         <Logo className="mx-auto mb-6 h-12 w-auto" />
-        <h1 className="text-[20px] font-semibold">Panel de WCOAST</h1>
+        <h1 className="text-[20px] font-semibold">Panel de Equipo Matero</h1>
         <p className="text-[15px] text-piedra-600">Esta es una versión de demostración. El panel se activa cuando se conecte la base de datos de la tienda.</p>
       </div>
     );
@@ -46,7 +46,7 @@ function LoginForm() {
   return (
     <form onSubmit={submit} className="w-full max-w-sm space-y-4">
       <Logo className="mx-auto mb-6 h-12 w-auto" />
-      <h1 className="text-center text-[20px] font-semibold">Panel de WCOAST</h1>
+      <h1 className="text-center text-[20px] font-semibold">Panel de Equipo Matero</h1>
       <div>
         <label htmlFor="email" className="etiqueta">Email</label>
         <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="campo" />

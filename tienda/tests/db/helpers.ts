@@ -2,7 +2,7 @@ import { adminDb } from "@/lib/firebase/admin";
 import type { Customer } from "@/lib/tienda/db";
 
 // Producto propio de cada test: no depende del seed ni lo modifica.
-export async function fixture(sizes: [string, number][], price = 50000) {
+export async function fixture(sizes: [string, number][], price = 50000, extra: Record<string, unknown> = {}) {
   const ref = adminDb().collection("products").doc();
   const slug = `test-${ref.id.toLowerCase()}`;
   const variants: Record<string, string> = {};
@@ -12,7 +12,7 @@ export async function fixture(sizes: [string, number][], price = 50000) {
   });
   await ref.set({
     slug, name: `Test ${slug}`, brand: "", description: "", price, compare_at_price: null, is_active: true, is_featured: false, is_new: false,
-    position: 0, created_at: new Date().toISOString(), images: [], variants: list,
+    position: 0, created_at: new Date().toISOString(), images: [], variants: list, ...extra,
   });
   return { id: ref.id, slug, variants };
 }

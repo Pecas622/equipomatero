@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { emptyForm, validateCheckout, type CheckoutForm as Form } from "@/lib/checkout";
+import { engravingText, optionLabel, toRequestItems } from "@/lib/cart";
 import { ars } from "@/lib/money";
 import { track } from "@/lib/pixel";
 import { useQuote } from "@/lib/useQuote";
@@ -11,7 +12,7 @@ import { useCart } from "./CartProvider";
 import { Summary } from "./Summary";
 
 type Props = { mp: boolean; transfer: boolean; transferPct: number; pickup: string | null; provinces: string[]; carrierMode: boolean; whatsapp: string };
-const DRAFT = "wcoast:checkout";
+const DRAFT = "equipomatero:checkout";
 
 export function CheckoutForm({ mp, transfer, transferPct, pickup, provinces, carrierMode, whatsapp }: Props) {
   const { items, ready, clear } = useCart();
@@ -68,7 +69,7 @@ export function CheckoutForm({ mp, transfer, transferPct, pickup, provinces, car
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items: items.map((i) => ({ variant_id: i.variant_id, quantity: i.quantity })),
+          items: toRequestItems(items),
           customer: f,
           code: quote?.discount_code ?? null,
           shipping_quote_id: quote?.shipping_quote_id ?? null,
@@ -178,16 +179,18 @@ export function CheckoutForm({ mp, transfer, transferPct, pickup, provinces, car
         <h2 className="text-[17px] font-semibold">Tu pedido</h2>
         <ul className="mt-4 space-y-3">
           {items.map((i) => {
-            const line = quote?.lines.find((l) => l.variant_id === i.variant_id);
+            const line = quote?.lines.find((l) => l.key === i.key);
+            const grabado = engravingText(i);
             return (
-              <li key={i.variant_id} className="flex gap-3">
+              <li key={i.key} className="flex gap-3">
                 <div className="relative aspect-[4/5] w-14 shrink-0 overflow-hidden bg-piedra-100">
                   {i.image && <Image src={i.image} alt="" fill sizes="56px" unoptimized={i.image.endsWith(".svg")} className="object-cover" />}
                   <span className="absolute -right-0 -top-0 grid h-5 min-w-5 place-items-center bg-negro px-1 text-[11px] font-semibold text-hueso">{i.quantity}</span>
                 </div>
                 <div className="min-w-0 flex-1 text-[14px]">
                   <p className="truncate font-medium">{i.name}</p>
-                  <p className="text-piedra-600">Talle {i.size}</p>
+                  {optionLabel(i.size) && <p className="text-piedra-600">{optionLabel(i.size)}</p>}
+                  {grabado && <p className="text-[12px] text-cuero">Grabado: {grabado}</p>}
                 </div>
                 <p className="text-[14px] tabular-nums">{ars((line?.unit_price ?? i.price) * i.quantity)}</p>
               </li>

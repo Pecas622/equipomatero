@@ -49,7 +49,7 @@ export const andreani: ShippingProvider = {
     const dest = splitAddress(s.address);
     const body = {
       contrato: process.env.ANDREANI_CONTRACT,
-      idPedido: `WCOAST-${s.orderNumber}`,
+      idPedido: `EM-${s.orderNumber}`,
       origen: { postal: { codigoPostal: s.origin.postalCode, calle: s.origin.street, numero: s.origin.number, localidad: s.origin.city, region: s.origin.province, pais: "Argentina" } },
       destino: { postal: { codigoPostal: s.postalCode, calle: dest.street, numero: dest.number, localidad: s.city, region: s.province, pais: "Argentina", componentesDeDireccion: dest.extra ? [{ meta: "observaciones", contenido: dest.extra }] : [] } },
       remitente: { nombreCompleto: s.origin.senderName, email: s.origin.email, documentoTipo: "CUIT", documentoNumero: s.origin.senderTaxId, telefonos: s.origin.phone ? [{ tipo: 1, numero: s.origin.phone }] : [] },
@@ -63,7 +63,7 @@ export const andreani: ShippingProvider = {
           anchoCm: s.parcel.widthCm,
           volumenCm: s.parcel.lengthCm * s.parcel.widthCm * s.parcel.heightCm * s.parcel.units,
           valorDeclaradoConImpuestos: s.parcel.declaredValue,
-          referencias: [{ meta: "idCliente", contenido: `WCOAST-${s.orderNumber}` }],
+          referencias: [{ meta: "idCliente", contenido: `EM-${s.orderNumber}` }],
         },
       ],
     };

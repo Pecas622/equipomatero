@@ -1,119 +1,94 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { BagIcon, CloseIcon, InstagramIcon, MenuIcon } from "./icons";
 import { Logo } from "./Logo";
 import { useCart } from "./CartProvider";
 
-const NAV = [
-  { href: "/", label: "Inicio" },
-  { href: "/coleccion", label: "Colección" },
-  { href: "/nosotros", label: "Nosotros" },
-  { href: "/contacto", label: "Contacto" },
-];
+export type NavItem = { href: string; label: string };
 
-export function Header({ instagram }: { instagram: string }) {
+function isActive(item: NavItem, path: string, cat: string | null, pers: string | null) {
+  const [base, qs] = item.href.split("?");
+  if (base !== path) return false;
+  if (base !== "/tienda") return true;
+  const want = new URLSearchParams(qs ?? "");
+  return (want.get("categoria") ?? null) === cat && (want.get("personalizable") ?? null) === pers;
+}
+
+function Nav({ nav, className, onPick }: { nav: NavItem[]; className: string; onPick?: () => void }) {
+  const path = usePathname();
+  const sp = useSearchParams();
+  const cat = sp.get("categoria");
+  const pers = sp.get("personalizable");
+  return (
+    <>
+      {nav.map((n) => {
+        const on = isActive(n, path, cat, pers);
+        return (
+          <Link key={n.href} href={n.href} onClick={onPick} aria-current={on ? "page" : undefined}
+            className={`${className} ${on ? "text-cafe" : "text-piedra-600 hover:text-cafe"}`}>
+            {n.label}
+          </Link>
+        );
+      })}
+    </>
+  );
+}
+
+export function Header({ instagram, nav }: { instagram: string; nav: NavItem[] }) {
   const { count, ready, setOpen } = useCart();
   const [menu, setMenu] = useState(false);
   const path = usePathname();
   useEffect(() => setMenu(false), [path]);
+  useEffect(() => {
+    document.body.style.overflow = menu ? "hidden" : "";
+  }, [menu]);
 
   return (
-    <>
-      <header className="sticky top-0 z-40 border-b border-negro/10 bg-hueso/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
-          <button
-            className="-ml-2 grid h-11 w-11 place-items-center md:hidden"
-            onClick={() => setMenu((m) => !m)}
-            aria-label={menu ? "Cerrar menú" : "Abrir menú"}
-            aria-expanded={menu}
-            aria-controls="menu-movil"
-          >
-            {menu ? <CloseIcon /> : <MenuIcon />}
+    <header className="sticky top-0 z-40 border-b border-cafe/10 bg-hueso/95 backdrop-blur">
+      <div className="contenedor flex h-[68px] items-center justify-between gap-4">
+        <button className="-ml-2 grid h-11 w-11 place-items-center text-cafe lg:hidden" onClick={() => setMenu((m) => !m)}
+          aria-label={menu ? "Cerrar menú" : "Abrir menú"} aria-expanded={menu} aria-controls="menu-movil">
+          {menu ? <CloseIcon /> : <MenuIcon />}
+        </button>
+        <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="Equipo Matero, inicio">
+          <Logo size={46} />
+          <span className="hidden font-serif text-[19px] font-semibold tracking-wide text-cafe sm:inline">EQUIPO MATERO</span>
+        </Link>
+        <nav className="hidden items-center gap-7 lg:flex" aria-label="Principal">
+          <Suspense fallback={null}>
+            <Nav nav={nav} className="text-[14px] font-medium transition-colors" />
+          </Suspense>
+        </nav>
+        <div className="flex items-center gap-1">
+          <a href={`https://www.instagram.com/${instagram}/`} target="_blank" rel="noopener" className="hidden h-11 w-11 place-items-center text-cafe sm:grid" aria-label="Instagram de Equipo Matero">
+            <InstagramIcon />
+          </a>
+          <button onClick={() => setOpen(true)} className="relative -mr-2 flex h-11 items-center gap-2 px-2 text-cafe" aria-label={`Carrito, ${count} productos`}>
+            <BagIcon className="h-6 w-6" />
+            <span className="hidden text-[14px] font-medium xl:inline">Carrito</span>
+            {ready && count > 0 && (
+              <span className="absolute right-0 top-1 grid h-5 min-w-5 place-items-center rounded-full bg-cafe px-1 text-[11px] font-semibold text-hueso xl:static">
+                {count}
+              </span>
+            )}
           </button>
-          <Link href="/" className="shrink-0" aria-label="WCOAST, inicio">
-            <Logo className="h-8 w-auto sm:h-9" />
-          </Link>
-          <nav
-            className="hidden items-center gap-8 md:flex"
-            aria-label="Principal"
-          >
-            {NAV.map((n) => (
-              <Link
-                key={n.href}
-                href={n.href}
-                className={`text-[14px] font-medium transition-colors hover:text-negro ${path === n.href ? "text-negro" : "text-piedra-600"}`}
-              >
-                {n.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="flex items-center gap-1">
-            <a
-              href={`https://www.instagram.com/${instagram}/`}
-              target="_blank"
-              rel="noopener"
-              className="hidden h-11 w-11 place-items-center sm:grid"
-              aria-label="Instagram de WCOAST"
-            >
-              <InstagramIcon />
-            </a>
-            <button
-              onClick={() => setOpen(true)}
-              className="relative -mr-2 grid h-11 w-11 place-items-center"
-              aria-label={`Carrito, ${count} productos`}
-            >
-              <BagIcon className="h-6 w-6" />
-              {ready && count > 0 && (
-                <span className="absolute right-1 top-1 grid h-5 min-w-5 place-items-center rounded-full bg-negro px-1 text-[11px] font-semibold text-hueso">
-                  {count}
-                </span>
-              )}
-            </button>
-          </div>
         </div>
-        {menu && (
-          <nav
-            id="menu-movil"
-            className="absolute inset-x-0 top-full border-b border-negro/10 bg-hueso shadow-sm md:hidden"
-            aria-label="Principal"
-          >
-            <ul className="mx-auto flex max-w-[1400px] flex-col px-4 py-2 sm:px-6">
-              {NAV.map((n) => (
-                <li key={n.href}>
-                  <Link
-                    href={n.href}
-                    className={`block py-3 text-[16px] font-medium ${path === n.href ? "text-negro" : "text-piedra-600"}`}
-                  >
-                    {n.label}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <a
-                  href={`https://www.instagram.com/${instagram}/`}
-                  target="_blank"
-                  rel="noopener"
-                  className="flex items-center gap-2 py-3 text-[15px] text-piedra-600"
-                >
-                  <InstagramIcon /> @{instagram}
-                </a>
-              </li>
-            </ul>
-          </nav>
-        )}
-      </header>
-
+      </div>
       {menu && (
-        <button
-          className="fixed inset-0 z-30 bg-negro/30 md:hidden"
-          onClick={() => setMenu(false)}
-          aria-label="Cerrar menú"
-          tabIndex={-1}
-        />
+        <nav id="menu-movil" className="fixed inset-x-0 bottom-0 top-[68px] z-40 overflow-y-auto bg-hueso lg:hidden" aria-label="Principal">
+          <div className="contenedor flex flex-col py-4">
+            <Suspense fallback={null}>
+              <Nav nav={nav} onPick={() => setMenu(false)} className="border-b border-cafe/10 py-4 font-serif text-[24px]" />
+            </Suspense>
+            <a href={`https://www.instagram.com/${instagram}/`} target="_blank" rel="noopener" className="mt-6 flex items-center gap-2 text-[15px] text-cuero">
+              <InstagramIcon /> @{instagram}
+            </a>
+          </div>
+        </nav>
       )}
-    </>
+    </header>
   );
 }

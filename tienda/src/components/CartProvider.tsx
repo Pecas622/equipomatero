@@ -10,14 +10,14 @@ type Ctx = {
   ready: boolean;
   open: boolean;
   setOpen: (v: boolean) => void;
-  add: (item: CartItem, maxStock: number) => void;
-  update: (variantId: string, qty: number) => void;
-  remove: (variantId: string) => void;
+  add: (item: Omit<CartItem, "key">, maxStock: number, open?: boolean) => void;
+  update: (key: string, qty: number) => void;
+  remove: (key: string) => void;
   clear: () => void;
 };
 
 const CartContext = createContext<Ctx | null>(null);
-const KEY = "wcoast:carrito";
+const KEY = "equipomatero:carrito";
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
@@ -42,9 +42,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     } catch {}
   }, [items, ready]);
 
-  const add = useCallback((item: CartItem, maxStock: number) => {
+  const add = useCallback((item: Omit<CartItem, "key">, maxStock: number, openDrawer = true) => {
     setItems((c) => addItem(c, item, maxStock));
-    setOpen(true);
+    if (openDrawer) setOpen(true);
     track("AddToCart", { content_ids: [item.product_id], content_type: "product", value: item.price * item.quantity, currency: "ARS" });
   }, []);
   const update = useCallback((id: string, q: number) => setItems((c) => setQuantity(c, id, q)), []);

@@ -1,9 +1,9 @@
 import { providerFor, type Parcel } from "./envios";
 import { quoteCart, saveCarrierQuote } from "./tienda/db";
-import type { Settings } from "./types";
+import type { Engraving, Settings } from "./types";
 
 export type QuoteRequest = {
-  items: { variant_id: string; quantity: number }[];
+  items: { variant_id: string; quantity: number; engraving: Engraving | null }[];
   code: string | null;
   province: string | null;
   postal_code: string | null;
@@ -11,10 +11,20 @@ export type QuoteRequest = {
   payment_method: "mercadopago" | "transferencia";
 };
 
+// Ítems que manda el navegador: opción, cantidad y grabado (el grabado lo valida después la base contra el producto).
+export function readItems(raw: unknown): QuoteRequest["items"] {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(0, 30).map((i: { variant_id?: unknown; quantity?: unknown; engraving?: unknown }) => {
+    const e = i?.engraving && typeof i.engraving === "object" ? (i.engraving as Record<string, unknown>) : null;
+    const engraving = e
+      ? Object.fromEntries(["nombre", "iniciales", "texto", "font", "location", "design"].filter((k) => typeof e[k] === "string").map((k) => [k, String(e[k]).slice(0, 200)]))
+      : null;
+    return { variant_id: String(i?.variant_id ?? "").slice(0, 80), quantity: Number(i?.quantity) || 0, engraving: engraving && Object.keys(engraving).length ? (engraving as Engraving) : null };
+  });
+}
+
 export function readQuoteRequest(body: Record<string, unknown> | null): QuoteRequest {
-  const items = Array.isArray(body?.items)
-    ? (body!.items as { variant_id?: unknown; quantity?: unknown }[]).slice(0, 30).map((i) => ({ variant_id: String(i?.variant_id ?? ""), quantity: Number(i?.quantity) || 0 }))
-    : [];
+  const items = readItems(body?.items);
   const str = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
   return {
     items,
@@ -33,7 +43,7 @@ export function parcelFor(s: Settings, units: number, declaredValue: number): Pa
 export function originFor(s: Settings) {
   return {
     postalCode: s.origin_postal_code, street: s.origin_street, number: s.origin_number, city: s.origin_city, province: s.origin_province,
-    senderName: s.sender_name || "WCOAST", senderTaxId: s.sender_tax_id, email: s.email, phone: s.whatsapp,
+    senderName: s.sender_name || "Equipo Matero", senderTaxId: s.sender_tax_id, email: s.email, phone: s.whatsapp,
   };
 }
 

@@ -12,34 +12,41 @@ body {
   @apply bg-hueso text-negro antialiased;
 }
 @layer components {
+/* Títulos: serif con carácter, en marrón oscuro */
 .titulo {
-  font-variation-settings: "wdth" 112;
-  @apply font-black uppercase leading-[0.92] tracking-titulo;
+  font-variation-settings: "SOFT" 50, "WONK" 0;
+  @apply font-serif font-medium leading-[1.02] tracking-titulo text-cafe;
+}
+/* Rótulos chicos en mayúsculas, como los destacados de Instagram */
+.rotulo {
+  @apply text-[12px] font-semibold uppercase tracking-[0.18em] text-cuero;
 }
 .titulo-angosto {
-  font-variation-settings: "wdth" 75;
-  @apply font-extrabold uppercase leading-[0.95];
+  @apply font-serif font-medium leading-[1.05] text-cafe;
 }
 .btn {
-  @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-negro disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-7 text-[15px] font-semibold transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cafe disabled:cursor-not-allowed disabled:opacity-50;
 }
 .btn-negro {
-  @apply btn bg-negro text-hueso hover:bg-verde;
+  @apply btn bg-cafe text-hueso hover:bg-negro;
 }
 .btn-claro {
-  @apply btn bg-hueso text-negro hover:bg-arena;
+  @apply btn bg-hueso text-cafe hover:bg-crema;
 }
 .btn-borde {
-  @apply btn border border-negro/25 bg-transparent hover:border-negro;
+  @apply btn border border-cafe/30 bg-transparent text-cafe hover:border-cafe;
 }
 .campo {
-  @apply block min-h-[48px] w-full rounded-xl border border-negro/15 bg-white px-4 text-[16px] outline-none transition focus:border-negro focus:ring-2 focus:ring-negro/10;
+  @apply block min-h-[48px] w-full rounded-lg border border-cafe/20 bg-white px-4 text-[16px] outline-none transition focus:border-cafe focus:ring-2 focus:ring-cafe/10;
 }
 .etiqueta {
   @apply mb-1.5 block text-[13px] font-medium text-piedra-600;
 }
 .link {
-  @apply underline decoration-negro/30 underline-offset-4 hover:decoration-negro;
+  @apply underline decoration-cafe/30 underline-offset-4 hover:decoration-cafe;
+}
+.contenedor {
+  @apply mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12;
 }
 }
 

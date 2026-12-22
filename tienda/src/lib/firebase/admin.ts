@@ -7,7 +7,7 @@ import { getFirestore, type Firestore } from "firebase-admin/firestore";
 let app: App | undefined;
 // Varias copias de este módulo pueden compartir la misma app (cada bundle de Next tiene la suya),
 // así que la base se guarda en globalThis: settings() solo se puede llamar una vez por instancia.
-const shared = globalThis as typeof globalThis & { __wcoastDb?: Firestore };
+const shared = globalThis as typeof globalThis & { __equipomateroDb?: Firestore };
 
 function firebaseApp() {
   if (app) return app;
@@ -23,12 +23,12 @@ function firebaseApp() {
 }
 
 export function adminDb() {
-  if (!shared.__wcoastDb) {
+  if (!shared.__equipomateroDb) {
     const db = getFirestore(firebaseApp());
     db.settings({ ignoreUndefinedProperties: true });
-    shared.__wcoastDb = db;
+    shared.__equipomateroDb = db;
   }
-  return shared.__wcoastDb;
+  return shared.__equipomateroDb;
 }
 
 export const adminAuth = () => getAuth(firebaseApp());

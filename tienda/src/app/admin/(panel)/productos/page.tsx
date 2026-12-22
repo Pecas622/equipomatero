@@ -27,7 +27,7 @@ export default async function Productos({ searchParams }: { searchParams: { q?: 
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{p.name}</p>
                     <p className="text-[13px] text-piedra-600">
-                      {p.product_variants.length ? p.product_variants.map((v) => `${v.size}: ${v.stock}`).join(" · ") : "Sin talles"}
+                      {p.product_variants.length ? p.product_variants.map((v) => `${v.size}: ${v.stock}`).join(" · ") : "Sin opciones"}
                     </p>
                   </div>
                   <div className="hidden gap-1.5 sm:flex">
@@ -45,7 +45,7 @@ export default async function Productos({ searchParams }: { searchParams: { q?: 
       ) : (
         <div className="rounded-2xl bg-white p-10 text-center ring-1 ring-negro/5">
           <p className="font-semibold">Todavía no cargaste productos</p>
-          <p className="mt-1 text-[14px] text-piedra-600">Creá el primero con sus fotos, precio y talles.</p>
+          <p className="mt-1 text-[14px] text-piedra-600">Creá el primero con sus fotos, precio y opciones.</p>
           <Link href="/admin/productos/nuevo" className="btn-negro mt-5">Nuevo producto</Link>
         </div>
       )}

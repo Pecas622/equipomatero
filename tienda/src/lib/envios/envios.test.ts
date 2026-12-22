@@ -4,7 +4,7 @@ import { correoArgentino } from "./correo-argentino";
 import { splitAddress } from "./types";
 
 const parcel = { weightG: 400, heightCm: 5, widthCm: 25, lengthCm: 30, declaredValue: 59000, units: 2 };
-const origin = { postalCode: "5500", street: "Calle", number: "1", city: "Mendoza", province: "Mendoza", senderName: "WCOAST", senderTaxId: "20123456789", email: "a@b.com", phone: "2610000000" };
+const origin = { postalCode: "5500", street: "Calle", number: "1", city: "Mendoza", province: "Mendoza", senderName: "Equipo Matero", senderTaxId: "20123456789", email: "a@b.com", phone: "2610000000" };
 
 function mockFetch(responses: { match: RegExp; status?: number; body: unknown; headers?: Record<string, string> }[]) {
   const calls: { url: string; init: RequestInit }[] = [];

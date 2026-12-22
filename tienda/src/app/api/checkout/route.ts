@@ -4,6 +4,7 @@ import { sanitize, validateCheckout } from "@/lib/checkout";
 import { STORE_TAG, siteUrl } from "@/lib/data";
 import { DEMO_NOTICE, isDemo } from "@/lib/demo";
 import { createPreference, mpEnabled } from "@/lib/mercadopago";
+import { readItems } from "@/lib/quote-server";
 import { StoreError, createOrder, setPreferenceId } from "@/lib/tienda/db";
 
 export const dynamic = "force-dynamic";
@@ -21,11 +22,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "El pago con Mercado Pago todavía no está activo. Elegí transferencia o escribinos por WhatsApp." }, { status: 503 });
   }
 
-  const items = Array.isArray(body.items)
-    ? body.items.slice(0, 30).map((i: { variant_id?: unknown; quantity?: unknown }) => ({ variant_id: String(i?.variant_id ?? ""), quantity: Number(i?.quantity) || 0 }))
-    : [];
+  const items = readItems(body.items);
 
-  // Precios, stock, descuento y envío los recalcula el servidor: lo que manda el navegador es solo qué talle y cuántos.
+  // Precios, stock, descuento y envío los recalcula el servidor: lo que manda el navegador es solo qué opción, cuántas y qué grabado.
   let order: Awaited<ReturnType<typeof createOrder>>;
   try {
     order = await createOrder(

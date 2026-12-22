@@ -6,6 +6,7 @@ import {
   applyPayment, createOrder, dashboard, expirePendingOrders, isAdmin, orderById, orderByToken, quoteCart, saveCarrierQuote, saveProduct, setOrderStatus,
 } from "@/lib/tienda/db";
 import { customer, fixture, item, quoteInput, stockOf } from "./helpers";
+import { NO_ENGRAVING } from "@/lib/types";
 
 afterAll(async () => {
   const orders = await adminDb().collection("orders").where("email", "==", "ana@prueba.test").get();
@@ -53,6 +54,31 @@ describe("pedido", () => {
     expect(fake.ok).toBe(false);
     const dup = await quoteCart(quoteInput([{ variant_id: f.variants["30"], quantity: 2 }, { variant_id: f.variants["30"], quantity: 2 }], { province: "Mendoza" }), null);
     expect(dup.ok).toBe(false);
+  });
+
+  it("cobra el grabado, lo guarda en el pedido y suma el stock de líneas grabadas y sin grabar", async () => {
+    const engraving = { enabled: true, fields: ["nombre"], max_length: 10, fonts: ["Clásica"], locations: [], designs: [], price: 3000, required: false, note: "" };
+    const f = await fixture([["Único", 3]], 20000, { engraving });
+    const v = f.variants["Único"];
+    const ana = { nombre: "Ana", iniciales: "", texto: "", font: "Clásica", location: "", design: "" };
+    const q = await quoteCart(quoteInput([{ variant_id: v, quantity: 1 }, { variant_id: v, quantity: 1, engraving: ana } as never], { province: "Mendoza" }), null);
+    expect(q.ok).toBe(true);
+    expect(q.subtotal).toBe(20000 + 23000);
+    const tooMany = await quoteCart(quoteInput([{ variant_id: v, quantity: 2 }, { variant_id: v, quantity: 2, engraving: ana } as never], { province: "Mendoza" }), null);
+    expect(tooMany.ok).toBe(false);
+    const sinLetra = await quoteCart(quoteInput([{ variant_id: v, quantity: 1, engraving: { ...ana, font: "" } } as never], { province: "Mendoza" }), null);
+    expect(sinLetra.ok).toBe(false);
+    const order = await createOrder([{ variant_id: v, quantity: 2, engraving: ana } as never], customer, null, null);
+    const saved = (await orderById(order.id))!;
+    expect(saved.items[0].engraving).toMatchObject({ nombre: "Ana", font: "Clásica" });
+    expect(saved.items[0].unit_price).toBe(23000);
+    expect(await stockOf(v)).toBe(1);
+  });
+
+  it("no acepta grabado en un producto que no lo tiene", async () => {
+    const f = await fixture([["Único", 3]], 20000);
+    const q = await quoteCart(quoteInput([{ variant_id: f.variants["Único"], quantity: 1, engraving: { nombre: "Ana", iniciales: "", texto: "", font: "", location: "", design: "" } } as never], { province: "Mendoza" }), null);
+    expect(q.ok).toBe(false);
   });
 
   it("aplica cupones válidos y rechaza vencidos", async () => {
@@ -132,6 +158,8 @@ describe("pagos y estados", () => {
   });
 });
 
+const EXTRA = { category: "mates", material: "", is_bestseller: false, is_gift: false, seasons: [] as string[], engraving: NO_ENGRAVING };
+
 describe("panel", () => {
   it("solo los usuarios habilitados son administradores", async () => {
     expect(await isAdmin("admin-prueba")).toBe(true);
@@ -141,7 +169,7 @@ describe("panel", () => {
   it("guardar un producto conserva el id de los talles que ya existían", async () => {
     const f = await fixture([["30", 1], ["32", 1]], 1000);
     await saveProduct(f.id, {
-      name: "Renombrado", slug: f.slug, brand: "", description: "", price: 2000, compare_at_price: null, is_active: true, is_featured: false, is_new: false, position: 0,
+      name: "Renombrado", slug: f.slug, brand: "", description: "", price: 2000, compare_at_price: null, is_active: true, is_featured: false, is_new: false, position: 0, ...EXTRA,
       variants: [{ id: f.variants["30"], size: "30", stock: 5 }, { size: "34", stock: 2 }],
     });
     const snap = await adminDb().collection("products").doc(f.id).get();
@@ -154,7 +182,7 @@ describe("panel", () => {
   it("no deja dos productos con la misma dirección web", async () => {
     const a = await fixture([["30", 1]]);
     await expect(saveProduct(null, {
-      name: "Otro", slug: a.slug, brand: "", description: "", price: 1000, compare_at_price: null, is_active: true, is_featured: false, is_new: false, position: 0, variants: [],
+      name: "Otro", slug: a.slug, brand: "", description: "", price: 1000, compare_at_price: null, is_active: true, is_featured: false, is_new: false, position: 0, ...EXTRA, variants: [{ size: "Único", stock: 1 }],
     })).rejects.toThrow(/dirección web/);
   });
 
