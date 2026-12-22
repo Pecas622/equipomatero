@@ -114,10 +114,12 @@ function renderDestacados(productos) {
 
         <div class="producto-card">
 
-            <img 
-                src="${p.img}" 
-                alt="${p.nombre}"
-            >
+            <a class="producto-link" href="./src/producto.html?id=${p.id}">
+                <img
+                    src="${p.img}"
+                    alt="${p.nombre}"
+                >
+            </a>
 
             <div class="producto-info">
 
@@ -127,7 +129,9 @@ function renderDestacados(productos) {
                         : ""
                 }
 
-                <h3>${p.nombre}</h3>
+                <h3>
+                    <a class="producto-link" href="./src/producto.html?id=${p.id}">${p.nombre}</a>
+                </h3>
 
                 <p>
                     ${p.descripcion || p.categoria}
