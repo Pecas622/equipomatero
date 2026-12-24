@@ -144,10 +144,11 @@ export function AddToCart({ product: p }: { product: Product }) {
       )}
 
       <div>
-        <div className="flex gap-3">
+        <div className="fixed inset-x-0 bottom-0 z-30 flex gap-3 border-t border-cafe/10 bg-hueso/95 px-4 py-3 backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
           <QtyStepper value={qty} max={Math.max(1, max)} onChange={(n) => setQty(Math.max(1, Math.min(max || 1, n)))} />
-          <button type="button" className="btn-negro flex-1" disabled={Boolean(v) && max === 0} onClick={submit}>
-            {v && max === 0 ? "Ya tenés todo el stock en el carrito" : `Agregar al carrito · ${ars(unit * qty)}`}
+          <button type="button" className="btn-negro flex-1" disabled={Boolean(v) && max === 0} onClick={submit}
+            aria-label={v && max === 0 ? undefined : `Agregar al carrito · ${ars(unit * qty)}`}>
+            {v && max === 0 ? "Ya tenés todo en el carrito" : <><span className="sm:hidden">Agregar · {ars(unit * qty)}</span><span className="hidden sm:inline">Agregar al carrito · {ars(unit * qty)}</span></>}
           </button>
         </div>
         {hint && <p className="mt-2 text-[14px] font-medium text-red-700" role="alert">{hint}</p>}

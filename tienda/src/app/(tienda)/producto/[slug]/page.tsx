@@ -58,7 +58,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <div className="mx-auto max-w-[1320px] pb-20 sm:px-8 md:pt-8 lg:px-12">
+      <div className="mx-auto max-w-[1320px] pb-28 sm:px-8 md:pt-8 lg:px-12 lg:pb-20">
         <nav className="hidden pb-6 text-[13px] text-piedra-600 md:block" aria-label="Migas">
           <Link href="/" className="hover:text-cafe">Inicio</Link> / <Link href="/tienda" className="hover:text-cafe">Tienda</Link>
           {cat && <> / <Link href={`/tienda?categoria=${cat.slug}`} className="hover:text-cafe">{cat.name}</Link></>} / <span className="text-cafe">{p.name}</span>

@@ -22,10 +22,15 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   ];
   return (
     <CartProvider>
-      <div className="bg-cafe px-4 py-2 text-center text-[13px] text-hueso">
+      <div className="bg-cafe px-4 py-1.5 text-center text-[12px] text-hueso sm:py-2 sm:text-[13px]">
         Envíos a todo el país{s.free_shipping_over > 0 ? ` · Gratis desde ${ars(s.free_shipping_over)}` : ""} <span className="hidden sm:inline">· Pagá con Mercado Pago</span>
       </div>
-      {isDemo() && <div className="bg-crema px-4 py-2 text-center text-[13px] text-cafe">{DEMO_NOTICE}</div>}
+      {isDemo() && (
+        <div className="bg-crema px-4 py-1.5 text-center text-[12px] text-cafe sm:py-2 sm:text-[13px]">
+          <span className="sm:hidden">Vista previa · todavía no toma compras</span>
+          <span className="hidden sm:inline">{DEMO_NOTICE}</span>
+        </div>
+      )}
       <Header instagram={s.instagram} nav={nav} />
       <main>{children}</main>
       <Footer settings={s} />

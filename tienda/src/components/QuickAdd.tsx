@@ -11,7 +11,7 @@ import { PlusIcon } from "./icons";
 export function QuickAdd({ product: p }: { product: Product }) {
   const { add } = useCart();
   const avail = p.product_variants.filter((v) => v.stock > 0);
-  const cls = "grid h-10 w-10 shrink-0 place-items-center rounded-full border border-cafe/25 text-cafe transition-colors hover:border-cafe hover:bg-cafe hover:text-hueso";
+  const cls = "grid h-9 w-9 shrink-0 place-items-center rounded-full bg-hueso/95 text-cafe shadow-sm transition-colors hover:bg-cafe hover:text-hueso sm:h-10 sm:w-10";
   if (avail.length !== 1 || (p.engraving.enabled && p.engraving.required)) {
     return (
       <Link href={`/producto/${p.slug}`} className={cls} aria-label={`Elegir opciones de ${p.name}`}>

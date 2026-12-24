@@ -22,13 +22,14 @@ export function ProductCard({ product: p, priority }: { product: Product; priori
             {off > 0 && available && <span className="rounded-full bg-cafe px-2.5 py-1 text-[11px] font-semibold text-hueso">-{off}%</span>}
           </div>
           {p.engraving.enabled && available && (
-            <span className="absolute bottom-2.5 left-2.5 rounded-full bg-negro/75 px-2.5 py-1 text-[11px] font-medium text-hueso">Se puede grabar</span>
+            <span className="absolute bottom-2.5 left-2.5 rounded-full bg-negro/75 px-2 py-1 text-[10px] font-medium text-hueso sm:px-2.5 sm:text-[11px]">Se puede grabar</span>
           )}
         </div>
       </Link>
-      <div className="mt-3 flex items-start justify-between gap-2">
+      {available && <div className="absolute right-2.5 top-2.5"><QuickAdd product={p} /></div>}
+      <div className="mt-2.5 sm:mt-3">
         <div className="min-w-0">
-          <h3 className="line-clamp-2 font-serif text-[17px] font-medium leading-snug text-cafe">
+          <h3 className="line-clamp-2 font-serif text-[15px] font-medium leading-snug text-cafe sm:text-[17px]">
             <Link href={`/producto/${p.slug}`}>{p.name}</Link>
           </h3>
           <p className="mt-1 text-[14px]">
@@ -37,7 +38,6 @@ export function ProductCard({ product: p, priority }: { product: Product; priori
           </p>
           {!available && <p className="mt-0.5 text-[13px] text-piedra-600">Sin stock</p>}
         </div>
-        {available && <QuickAdd product={p} />}
       </div>
     </article>
   );
