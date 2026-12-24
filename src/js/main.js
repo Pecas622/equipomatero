@@ -53,7 +53,10 @@ function actualizarCart() {
     const count = document.getElementById("cart-count");
 
     if (count) {
-        count.textContent = carrito.length;
+        count.textContent = carrito.reduce(
+            (acc, p) => acc + (p.cantidad || 1),
+            0
+        );
     }
 
 }
@@ -61,6 +64,8 @@ function actualizarCart() {
 actualizarCart();
 
 /* CARGAR DESTACADOS */
+
+let destacados = [];
 
 async function cargarDestacados() {
 
@@ -84,7 +89,9 @@ async function cargarDestacados() {
             return (b.destacado === true) - (a.destacado === true);
         });
 
-        renderDestacados(productos.slice(0, 3));
+        destacados = productos.slice(0, 3);
+
+        renderDestacados(destacados);
 
     } catch (error) {
 
@@ -107,10 +114,12 @@ function renderDestacados(productos) {
 
         <div class="producto-card">
 
-            <img 
-                src="${p.img}" 
-                alt="${p.nombre}"
-            >
+            <a class="producto-link" href="./src/producto.html?id=${p.id}">
+                <img
+                    src="${p.img}"
+                    alt="${p.nombre}"
+                >
+            </a>
 
             <div class="producto-info">
 
@@ -120,7 +129,9 @@ function renderDestacados(productos) {
                         : ""
                 }
 
-                <h3>${p.nombre}</h3>
+                <h3>
+                    <a class="producto-link" href="./src/producto.html?id=${p.id}">${p.nombre}</a>
+                </h3>
 
                 <p>
                     ${p.descripcion || p.categoria}
@@ -129,10 +140,10 @@ function renderDestacados(productos) {
                 <div class="bottom">
 
                     <strong>
-                        $${Number(p.precio).toLocaleString()}
+                        ${formatearPrecio(p.precio)}
                     </strong>
 
-                    <button>
+                    <button class="btn-add" data-id="${p.id}">
                         Agregar
                     </button>
 
@@ -152,46 +163,54 @@ if (document.querySelector(".destacados")) {
 
 /* AGREGAR PRODUCTO */
 
-const botones = document.querySelectorAll(".btn-add");
+document.addEventListener("click", (e) => {
 
-botones.forEach((boton) => {
+    const boton = e.target.closest(".destacados .btn-add");
 
-    boton.addEventListener("click", () => {
+    if (!boton) return;
 
-        const card = boton.closest(".producto-card");
+    const producto = destacados.find(
+        p => p.id === boton.dataset.id
+    );
 
-        const producto = {
-            nombre: card.dataset.nombre,
-            precio: Number(card.dataset.precio),
-            imagen: card.dataset.imagen,
-            categoria: card.dataset.categoria,
+    if (!producto) return;
+
+    carrito = JSON.parse(
+        localStorage.getItem(STORAGE_KEY)
+    ) || [];
+
+    const existe = carrito.find(
+        p => p.id === producto.id
+    );
+
+    if (existe) {
+
+        existe.cantidad++;
+
+    } else {
+
+        carrito.push({
+            id: producto.id,
+            nombre: producto.nombre,
+            precio: producto.precio,
+            imagen: producto.img,
             cantidad: 1
-        };
+        });
 
-        const existe = carrito.find(
-            p => p.nombre === producto.nombre
-        );
+    }
 
-        if (existe) {
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(carrito)
+    );
 
-            existe.cantidad++;
+    actualizarCart();
 
-        } else {
+    boton.textContent = "Agregado ✓";
 
-            carrito.push(producto);
-
-        }
-
-        localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify(carrito)
-        );
-
-        actualizarCart();
-
-        mostrarToast("Producto agregado");
-    });
-
+    setTimeout(() => {
+        boton.textContent = "Agregar";
+    }, 1500);
 });
 
 /* GUARDAR PEDIDO */

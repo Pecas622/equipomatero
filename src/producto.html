@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Producto · Equipo Matero</title>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="./css/productos.css">
+    <link rel="stylesheet" href="./css/mejoras.css">
+
+</head>
+
+<body>
+
+    <!-- NAV -->
+
+    <nav class="nav">
+
+        <a href="../index.html" class="logo">
+            <img src="./assets/logo.jpg" alt="Equipo Matero">
+        </a>
+
+        <button class="nav-toggle" id="navToggle" aria-label="Abrir menú">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <ul class="nav-links" id="navLinks">
+
+            <li>
+                <a href="../index.html">Inicio</a>
+            </li>
+
+            <li>
+                <a href="./productos.html">Productos</a>
+            </li>
+
+            <li>
+                <a href="./contacto.html">Contacto</a>
+            </li>
+
+            <li>
+                <a href="./carrito.html" class="cart-btn">
+                    🛒 <span id="cart-count">0</span>
+                </a>
+            </li>
+
+        </ul>
+
+    </nav>
+
+    <!-- FICHA -->
+
+    <main class="ficha" id="ficha">
+
+        <p class="ficha-cargando">Cargando producto…</p>
+
+    </main>
+
+    <!-- RELACIONADOS -->
+
+    <section class="relacionados" id="relacionados" hidden>
+
+        <h2>También te puede gustar</h2>
+
+        <div class="productos-grid" id="relacionados-grid"></div>
+
+    </section>
+
+    <footer class="pie">
+        <nav>
+            <a href="../index.html">Inicio</a>
+            <a href="./productos.html">Productos</a>
+            <a href="./contacto.html">Contacto</a>
+        </nav>
+        © 2026 Equipo Matero · Mendoza, Argentina
+    </footer>
+
+    <script src="./js/datos.js"></script>
+    <script type="module" src="./js/producto.js"></script>
+
+</body>
+
+</html>

@@ -9,7 +9,12 @@
 
     <title>Productos · Equipo Matero</title>
 
+    <link
+        href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
     <link rel="stylesheet" href="./css/productos.css">
+    <link rel="stylesheet" href="./css/mejoras.css">
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
@@ -65,6 +70,12 @@
 
     <section class="productos-page">
 
+        <header class="catalogo-header">
+            <span>CATÁLOGO</span>
+            <h1>Mates, bombillas y accesorios</h1>
+            <p>Tocá un producto para ver el detalle. Envíos a todo el país.</p>
+        </header>
+
         <!-- BOTÓN FILTROS MÓVIL -->
 
         <button class="filtros-toggle" id="filtrosToggle" aria-label="Abrir filtros">
@@ -117,6 +128,18 @@
         </div>
 
     </section>
+
+
+    <footer class="pie">
+        <nav>
+            <a href="../index.html">Inicio</a>
+            <a href="./productos.html">Productos</a>
+            <a href="./contacto.html">Contacto</a>
+        </nav>
+        © 2026 Equipo Matero · Mendoza, Argentina
+    </footer>
+
+    <script src="./js/datos.js"></script>
 
     <!-- FIREBASE -->
 
@@ -222,6 +245,24 @@ const firebaseConfig = {
 
         let categoriaActiva = "all";
 
+        // Si se llega desde una categoría del inicio (?categoria=mates), arrancar filtrado
+        const categoriaUrl = new URLSearchParams(location.search).get("categoria");
+
+        if (categoriaUrl) {
+
+            const btnCategoria = [...document.querySelectorAll(".filtros button")]
+                .find(b => b.getAttribute("onclick")?.includes(`'${categoriaUrl}'`));
+
+            if (btnCategoria) {
+
+                categoriaActiva = categoriaUrl;
+
+                document
+                    .querySelectorAll(".filtros button")
+                    .forEach(b => b.classList.toggle("active", b === btnCategoria));
+            }
+        }
+
         window.setCategoria = (categoria, btn) => {
 
             categoriaActiva = categoria;
@@ -272,18 +313,28 @@ const firebaseConfig = {
 
                 <div class="producto-card">
 
-                    <img 
-                        src="${producto.img}" 
-                        alt="${producto.nombre}"
-                    >
+                    <a class="producto-link" href="./producto.html?id=${producto.id}">
 
-                    <h3>
-                        ${producto.nombre}
-                    </h3>
+                        ${Number(producto.stock) === 0 ? `<span class="sin-stock-tag">SIN STOCK</span>` : ""}
 
-                    <p>
-                        $${Number(producto.precio).toLocaleString()}
-                    </p>
+                        <img
+                            src="${producto.img}"
+                            alt="${producto.nombre}"
+                        >
+
+                        <h3>
+                            ${producto.nombre}
+                        </h3>
+
+                        <p class="desc">
+                            ${producto.descripcion || ""}
+                        </p>
+
+                        <p class="precio">
+                            ${formatearPrecio(producto.precio)}
+                        </p>
+
+                    </a>
 
                     <button 
                         onclick="addToCart('${producto.id}')"

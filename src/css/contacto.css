@@ -502,3 +502,9 @@ footer {
     }
 
 }
+.form-aviso {
+    min-height: 1.2em;
+    margin: 4px 0 12px;
+    color: #d14b4b;
+    font-size: .9rem;
+}

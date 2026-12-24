@@ -11,6 +11,7 @@
         rel="stylesheet">
 
     <link rel="stylesheet" href="./src/css/index.css">
+    <link rel="stylesheet" href="./src/css/mejoras.css">
 </head>
 
 <body>
@@ -93,14 +94,24 @@
                     Ver catálogo
                 </a>
 
-                <a href="#destacados" class="btn-secondary">
-                    Explorar
+                <a href="#" class="btn-secondary" data-whatsapp="Hola Equipo Matero! Quiero hacer un pedido.">
+                    Pedir por WhatsApp
                 </a>
 
             </div>
 
         </div>
 
+    </section>
+
+    <!-- CONFIANZA -->
+
+    <section class="confianza" aria-label="Por qué comprarnos">
+        <ul>
+            <li><span class="icono">🚚</span><div><strong>Envíos a todo el país</strong><small>Despachamos desde Mendoza</small></div></li>
+            <li><span class="icono">💬</span><div><strong>Atención por WhatsApp</strong><small>Te ayudamos a elegir tu mate</small></div></li>
+            <li><span class="icono">🧉</span><div><strong>Hecho a mano</strong><small>Mates y accesorios artesanales</small></div></li>
+        </ul>
     </section>
 
     <!-- DESTACADOS -->
@@ -213,6 +224,10 @@
 
         </div>
 
+        <div class="ver-todo">
+            <a href="./src/productos.html" class="btn-outline">Ver todo el catálogo</a>
+        </div>
+
     </section>
 
     <!-- CATEGORIAS -->
@@ -229,25 +244,29 @@
 
         <div class="categorias-grid">
 
-            <div class="categoria">
+            <a class="categoria" href="./src/productos.html?categoria=mates">
                 <h3>Mates</h3>
                 <p>Imperiales, camioneros y premium.</p>
-            </div>
+                <span class="flecha">Ver →</span>
+            </a>
 
-            <div class="categoria">
+            <a class="categoria" href="./src/productos.html?categoria=bombillas">
                 <h3>Bombillas</h3>
                 <p>Acero, alpaca y bronce artesanal.</p>
-            </div>
+                <span class="flecha">Ver →</span>
+            </a>
 
-            <div class="categoria">
+            <a class="categoria" href="./src/productos.html?categoria=materas">
                 <h3>Materas</h3>
                 <p>Diseños premium para llevar tu equipo.</p>
-            </div>
+                <span class="flecha">Ver →</span>
+            </a>
 
-            <div class="categoria">
+            <a class="categoria" href="./src/productos.html?categoria=combos">
                 <h3>Combos</h3>
                 <p>Sets completos listos para regalar.</p>
-            </div>
+                <span class="flecha">Ver →</span>
+            </a>
 
         </div>
 
@@ -339,6 +358,7 @@
 
 </footer>
 
+    <script src="./src/js/datos.js"></script>
     <script type="module" src="./src/js/main.js"></script>
 
 </body>

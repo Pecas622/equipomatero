@@ -1,0 +1,46 @@
+name: Tienda Equipo Matero
+
+on:
+  pull_request:
+    paths: ["tienda/**", ".github/workflows/tienda.yml"]
+  push:
+    branches: [main]
+    paths: ["tienda/**", ".github/workflows/tienda.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tienda
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tienda/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      # El emulador de Firebase pide Java 25 o más nuevo
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: Tests de base y lógica (emulador de Firebase)
+        run: npm test
+      - run: npx playwright install --with-deps chromium
+      - name: Build y tests de punta a punta contra el emulador
+        env:
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: demo-equipomatero
+          NEXT_PUBLIC_FIREBASE_API_KEY: demo
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: demo-equipomatero.firebaseapp.com
+          NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR: 127.0.0.1:9099
+          NEXT_PUBLIC_SITE_URL: http://localhost:3700
+        run: npx firebase emulators:exec --only firestore,auth --project demo-equipomatero "npm run seed && npm run build && npm run test:e2e"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: tienda/test-results
