@@ -79,7 +79,7 @@ export function AddToCart({ product: p }: { product: Product }) {
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 id="titulo-grabado" className="font-serif text-[20px] text-cafe">Personalizalo con un grabado</h2>
-              <p className="mt-0.5 text-[14px] text-piedra-600">{cfg.price > 0 ? `+${ars(cfg.price)} por unidad grabada.` : "Sin costo extra."}{cfg.required ? " Este producto se vende grabado." : ""}</p>
+              <p className="mt-0.5 text-[14px] text-piedra-600">{cfg.price > 0 ? `+${ars(cfg.price)} por unidad grabada.` : cfg.note ? "" : "Sin costo extra."}{cfg.required ? " Este producto se vende grabado." : ""}</p>
             </div>
             {!cfg.required && (
               <label className="flex min-h-[44px] shrink-0 items-center gap-2 text-[14px] font-medium text-cafe">

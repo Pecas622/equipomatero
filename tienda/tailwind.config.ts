@@ -12,6 +12,7 @@ export default {
         crema: "#F2E7CC", // beige crema
         cafe: "#482A1C", // marrón oscuro: títulos y botones
         cuero: "#79543B", // marrón secundario
+        estudio: "#DCCBC3", // fondo de las fotos de producto
         verde: "#482A1C",
         arena: "#F2E7CC",
         piedra: { 100: "#EFE8DA", 200: "#E2D6C0", 400: "#A8937B", 600: "#6E5A48", 800: "#3A2C22" },
